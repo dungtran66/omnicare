@@ -1657,8 +1657,8 @@ async function adminLogin(ev) {
   showAdminLogin(false);
   // Mở hội thoại đầu tiên còn hiện (bỏ box khách cũ đang mở)
   if (typeof activeVisitor !== 'undefined' && isHiddenChat(activeVisitor, false)) {
-    const next = VISITORS.find(v => !isHiddenChat(v, false));
-    if (next) selectVisitor(next.id);
+    syncPlaceholder();
+    selectVisitor(activeVisitor.id);
   }
   renderChatList(document.getElementById('visitorSearch').value);
   if (typeof refreshAfterLogin === 'function') refreshAfterLogin();
@@ -1707,15 +1707,18 @@ let activeVisitor = null;
 // Chưa có hội thoại nào: hiện 1 ô giữ chỗ để các khung trong trang vẫn có dữ liệu để vẽ
 function syncPlaceholder() {
   const ph = VISITORS.findIndex(v => v.id === 'shop-empty');
-  const real = VISITORS.filter(v => v.id !== 'shop-empty').length;
-  if (!real && ph < 0) {
+  // Chỉ tính hội thoại đang hiện (hội thoại trước lúc đăng nhập bị ẩn) để không mở lại box cũ
+  const shown = v => { try { return !isHiddenChat(v, false); } catch (e) { return true; } };
+  const real = VISITORS.filter(v => v.id !== 'shop-empty' && shown(v));
+  if (!real.length && ph < 0) {
     VISITORS.push({ id: 'shop-empty', type: 'guest', code: '----', name: 'Chưa có hội thoại', nick: '', color: '#475569',
       email: '—', phone: '—', orderId: '—', note: '', time: '', tags: [],
       messages: [{ role: 'agent', text: 'Chưa có khách nào nhắn tin. Mở trang bán hàng và chat thử để thấy hội thoại xuất hiện ở đây.' }] });
-  } else if (real && ph >= 0) {
+  } else if (real.length && ph >= 0) {
     VISITORS.splice(ph, 1);
   }
-  if (!activeVisitor || !VISITORS.includes(activeVisitor)) activeVisitor = VISITORS[0];
+  if (!activeVisitor || !VISITORS.includes(activeVisitor) || (activeVisitor.id !== 'shop-empty' && !shown(activeVisitor)))
+    activeVisitor = real[0] || VISITORS.find(v => v.id === 'shop-empty') || VISITORS[0];
 }
 syncPlaceholder();
 let ACTIVE_SHOP = null; // id shop đang demo, lấy từ /api/shops
@@ -1918,8 +1921,8 @@ function waitMinutes(v) {
   return lastVisitor ? Math.floor((Date.now() - lastVisitor.at) / 60000) : null;
 }
 // ---- Ẩn bớt box chat ----
-// Khách vãng lai chỉ hiện khi: đang được nhân viên xử lý, HOẶC đã nhắn sau lần đăng nhập gần nhất
-// và tin cuối chưa quá 10 phút. Admin có thể tự ẩn box bất kỳ; box hiện lại khi khách nhắn tiếp.
+// Chỉ hiện hội thoại có tin nhắn sau lần đăng nhập gần nhất; khách vãng lai còn phải có tin cuối
+// chưa quá 10 phút (trừ khi nhân viên đang xử lý). Admin có thể tự ẩn box bất kỳ; box hiện lại khi khách nhắn tiếp.
 // Chỉ ẩn khỏi danh sách, dữ liệu hội thoại vẫn giữ nguyên.
 const GUEST_IDLE_MS = 10 * 60 * 1000;
 const HIDDEN_KEY = 'omnicare_admin_hidden';
@@ -1934,10 +1937,12 @@ function isHiddenChat(v, keepActive = true) {
   if (keepActive && v.id === activeVisitor.id) return false;
   const last = lastVisitorAt(v);
   if (HIDDEN_CHATS[v.id] && last <= HIDDEN_CHATS[v.id]) return true;
-  if (v.type === 'member') return false;
-  if (convStatus(v) === 'human') return false;
+  // Mỗi lần mở trang là phiên đăng nhập mới -> chỉ hiện hội thoại có tin khách nhắn SAU lúc đăng nhập
+  // (cả thành viên lẫn vãng lai). Hội thoại cũ vẫn nằm trên server, hiện lại khi khách nhắn tiếp.
   const since = (ADMIN_SESSION && ADMIN_SESSION.loginAt) || 0;
-  return !last || last <= since || Date.now() - last > GUEST_IDLE_MS;
+  if (!last || last <= since) return true;
+  if (v.type === 'member' || convStatus(v) === 'human') return false;
+  return Date.now() - last > GUEST_IDLE_MS;
 }
 function hideChat(id, ev) {
   if (ev) ev.stopPropagation();
