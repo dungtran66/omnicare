@@ -269,6 +269,10 @@ LABEL_VI = {
     "requires_confirmation": "thao tác cần khách xác nhận", "member_only": "khách chưa đăng nhập hỏi việc của thành viên",
     "llm_fallback": "model lỗi, dùng câu dự phòng", "price_mismatch": "AI nêu sai giá (đã chặn)",
     "negative_sentiment": "khách có cảm xúc tiêu cực",
+    "cart_inquiry": "hỏi giỏ hàng", "image_search": "tìm sản phẩm theo ảnh", "wardrobe_outfit": "phối với đồ của khách",
+    "size_by_photo": "gợi ý size theo ảnh", "virtual_tryon": "thử đồ ảo",
+    "on_device_pose": "đo dáng người ngay trên máy khách", "photo_not_sent": "ảnh không gửi lên máy chủ",
+    "photo_not_stored": "ảnh không được lưu lại", "quota_exceeded": "khách hết lượt dùng model trong ngày",
 }
 
 

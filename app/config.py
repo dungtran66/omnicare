@@ -1,5 +1,6 @@
 """Cấu hình OmniCare, đọc từ biến môi trường (hoặc file .env)."""
 import os
+from urllib.parse import urlparse
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,6 +39,15 @@ LLM_FALLBACK_MODELS = [m.strip() for m in os.getenv("LLM_FALLBACK_MODELS", "").s
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 CLAUDE_DEFAULT_MODEL = "claude-opus-5-5"
 LLM_EFFORT = os.getenv("LLM_EFFORT", "medium")  # low | medium | high | xhigh | max
+# Trang trung gian có API kiểu Anthropic (vd https://codex.fosta.app); để trống = API chính thức api.anthropic.com
+ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "")
+# Claude đi qua cùng proxy với GPT (vd codex.fosta.app) mà chưa đặt ANTHROPIC_API_KEY -> dùng chung LLM_API_KEY
+if not ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL and urlparse(ANTHROPIC_BASE_URL).hostname == urlparse(LLM_BASE_URL).hostname:
+    ANTHROPIC_API_KEY = LLM_API_KEY
+# Chia model: CHAT_PROVIDER=anthropic -> Claude (CHAT_MODEL) trả lời khách, còn LLM_PROVIDER/LLM_MODEL (GPT)
+# giữ các tính năng camera. Để trống = một model cho mọi việc như trước.
+CHAT_PROVIDER = os.getenv("CHAT_PROVIDER", "").lower()
+CHAT_MODEL = os.getenv("CHAT_MODEL", "claude-opus-5-5")
 
 # --- RAG ---
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "3"))

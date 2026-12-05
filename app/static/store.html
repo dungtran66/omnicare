@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <title>NORIVA Việt Nam — Trang Phục LifeWear Hiện Đại | Tích Hợp OmniCare AI</title>
 <script>(function(){try{var V='2026-11-23-clean';if(localStorage.getItem('omnicare_data_version')!==V){['omnicare_store_sessions','omnicare_conv_meta','omnicare_admin_hidden','noriva_guest_code','noriva_member_keys'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem('omnicare_data_version',V);}}catch(e){}})();</script>
 <style>
@@ -751,6 +752,365 @@
   .oc-trail { font-size:11px; opacity:.7; margin-top:3px; }
   .cart-sum { display:flex; justify-content:space-between; font-size:13.5px; color:#64748b; margin-bottom:6px; }
   .cart-ship-hint { font-size:12px; color:#059669; margin-bottom:4px; }
+
+  /* ===== GIAO DIỆN MỚI (12/2026): phông Be Vietnam Pro, thẻ sản phẩm bo góc, khung chat liquid glass ===== */
+  :root {
+    --glass-bg: rgba(255,255,255,.58);
+    --glass-strong: rgba(255,255,255,.78);
+    --glass-line: rgba(255,255,255,.75);
+    --glass-shadow: 0 30px 80px -20px rgba(15,23,42,.45), 0 8px 24px -8px rgba(30,58,138,.25);
+    --ink: #0f172a;
+    --ink-soft: #475569;
+  }
+  body { font-family: 'Be Vietnam Pro', 'Helvetica Neue', -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .section-title { letter-spacing: -.6px; }
+  .filter-pill { transition: background .2s, color .2s, border-color .2s, box-shadow .2s; }
+  .filter-pill.active { box-shadow: 0 6px 16px -6px rgba(30,58,138,.6); }
+
+  /* Thẻ sản phẩm */
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 34px 22px; }
+  .product-card { border-radius: 18px; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .product-card:hover { transform: translateY(-4px); }
+  .product-img-wrap { border-radius: 18px; transition: box-shadow .3s; }
+  .product-card:hover .product-img-wrap { box-shadow: 0 22px 40px -18px rgba(15,23,42,.45); }
+  .product-img-wrap img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .p-badge { border-radius: 999px; padding: 4px 10px; letter-spacing: .4px; }
+  .p-badge.tech { background: rgba(15,23,42,.72); backdrop-filter: blur(8px); }
+  .ask-ai-overlay {
+    border-radius: 999px !important; left: 12px !important; right: 12px !important; bottom: 12px !important; width: auto !important;
+    background: rgba(255,255,255,.62) !important; color: var(--ink) !important;
+    border: 1px solid rgba(255,255,255,.8) !important;
+    backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 20px -8px rgba(15,23,42,.4);
+    font-weight: 700;
+  }
+  .ask-ai-overlay:hover { background: rgba(30,58,138,.82) !important; color: #fff !important; }
+  .p-name { font-weight: 600; }
+  .add-cart-btn, .size-select { border-radius: 10px !important; }
+
+  /* ===== LIQUID GLASS: nút mở chat ===== */
+  .omnicare-launcher {
+    background: linear-gradient(135deg, rgba(30,58,138,.78), rgba(37,99,235,.62));
+    border: 1px solid rgba(255,255,255,.45);
+    backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -8px 16px rgba(15,23,42,.18), 0 16px 36px -10px rgba(30,58,138,.65);
+  }
+
+  /* ===== LIQUID GLASS: cửa sổ chat ===== */
+  .omnicare-widget-window {
+    color: var(--ink);
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba(147,197,253,.38), transparent 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(196,181,253,.32), transparent 60%),
+      var(--glass-bg);
+    border: 1px solid var(--glass-line);
+    border-radius: 28px;
+    backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.25), var(--glass-shadow);
+    transform-origin: bottom right;
+  }
+  .omnicare-widget-window::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 28%);
+    z-index: 0;
+  }
+  .omnicare-widget-window > * { position: relative; z-index: 1; }
+  .omnicare-widget-window.open { animation: ocGlassIn .38s cubic-bezier(.2,.9,.25,1.15); }
+  @keyframes ocGlassIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .oc-head { background: transparent; padding: 11px 12px 10px 14px; border-bottom: 1px solid rgba(255,255,255,.55); }
+  .oc-head-title { color: var(--ink); gap: 10px; font-size: 14.5px; }
+  .oc-head-title small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-soft); margin-top: 1px; }
+  .oc-head-title small::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 6px; box-shadow: 0 0 0 3px rgba(34,197,94,.2); vertical-align: 1px; }
+  .oc-avatar {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; position: relative; overflow: hidden;
+    background: linear-gradient(145deg, #3b82f6 0%, #1e40af 55%, #1e3a8a 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 6px rgba(15,23,42,.25), 0 6px 14px -5px rgba(30,58,138,.65);
+  }
+  /* vệt sáng kính ở nửa trên logo */
+  .oc-avatar::after { content: ""; position: absolute; inset: 0 0 50% 0; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0)); pointer-events: none; }
+  .oc-avatar svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgba(15,23,42,.25)); }
+  .oc-mini-btn {
+    background: rgba(255,255,255,.55); color: var(--ink); border: 1px solid rgba(255,255,255,.8);
+    border-radius: 999px; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; font-size: 13px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 6px rgba(15,23,42,.08);
+    transition: background .2s, transform .15s;
+  }
+  .oc-mini-btn:hover { background: rgba(255,255,255,.9); transform: scale(1.06); }
+  .oc-mini-btn.oc-cam { width: 40px; height: 40px; font-size: 16px; flex-shrink: 0; }
+
+  .oc-messages { background: transparent; padding: 16px 14px; gap: 10px; scrollbar-width: thin; scrollbar-color: rgba(30,58,138,.25) transparent; }
+  .oc-bubble-user {
+    color: #fff; font-size: 13.5px; line-height: 1.5; padding: 10px 14px;
+    border-radius: 20px 20px 6px 20px;
+    background: linear-gradient(140deg, #3b82f6, #1e3a8a);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px -8px rgba(30,58,138,.7);
+  }
+  .oc-bubble-agent {
+    color: var(--ink); font-size: 13.5px; line-height: 1.55; padding: 11px 14px;
+    background: var(--glass-strong);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 20px 20px 20px 6px;
+    box-shadow: inset 0 1px 0 #fff, 0 6px 16px -8px rgba(15,23,42,.25);
+  }
+  /* Không làm hiệu ứng từng tin: khung chat được vẽ lại mỗi 3,5 giây nên hiệu ứng sẽ chạy lại liên tục */
+  .oc-bubble-agent.locked { background: rgba(254,243,199,.88); border-color: rgba(251,191,36,.6); }
+  .oc-bubble-agent.human { background: rgba(209,250,229,.88); border-color: rgba(16,185,129,.55); }
+  .oc-human-tag { color: #047857; }
+  .oc-typing { color: var(--ink-soft); }
+  .oc-trail { color: var(--ink-soft); opacity: 1; }
+  .oc-chat-thumb { border: 1px solid rgba(255,255,255,.6); border-radius: 14px; }
+
+  .oc-pcard { background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 14px; box-shadow: 0 4px 12px -6px rgba(15,23,42,.2); }
+  .oc-pcard img { border-radius: 10px; background: #e2e8f0; }
+  .oc-pcard-title { color: var(--ink); }
+  .oc-pcard-price { color: #1d4ed8; }
+  .oc-pcard-act select { background: rgba(255,255,255,.9); color: var(--ink); border: 1px solid #cbd5e1; border-radius: 8px; }
+  .oc-pcard-act button, .oc-actions button.primary, .oc-bundle { background: linear-gradient(140deg, #3b82f6, #1e3a8a); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .oc-bundle { border-radius: 12px; }
+  .oc-actions button { background: rgba(255,255,255,.78); color: var(--ink); border: 1px solid rgba(15,23,42,.1); border-radius: 999px; padding: 6px 13px; }
+  .oc-actions button.primary { color: #fff; border: 0; }
+
+  .oc-chips { background: transparent; border-top: 0; padding: 2px 12px 8px; gap: 6px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent); }
+  .oc-chips::-webkit-scrollbar { display: none; }
+  .oc-chip {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    background: rgba(255,255,255,.5); color: var(--ink); border: 1px solid rgba(255,255,255,.8);
+    padding: 6px 11px 6px 9px; font-size: 12px; font-weight: 600; letter-spacing: -.1px; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95);
+    transition: background .2s, color .2s, transform .15s;
+  }
+  .oc-chip svg { color: #2563eb; transition: color .2s; }
+  .oc-chip:hover { background: rgba(30,58,138,.86); color: #fff; border-color: transparent; transform: translateY(-1px); }
+  .oc-chip:hover svg { color: #fff; }
+
+  /* 3 ô Phòng thử đồ AI dưới lời chào */
+  .oc-studio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: -2px; }
+  .oc-studio-tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 10px 9px; text-align: left; cursor: pointer;
+    font-family: inherit; color: var(--ink); border-radius: 16px;
+    background: linear-gradient(150deg, rgba(255,255,255,.78), rgba(255,255,255,.42));
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 1px 0 #fff, 0 6px 16px -10px rgba(15,23,42,.35);
+    transition: transform .18s, box-shadow .18s;
+  }
+  .oc-studio-tile:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff, 0 12px 22px -12px rgba(37,99,235,.55); }
+  .oc-studio-tile b { font-size: 12.5px; margin-top: 6px; }
+  .oc-studio-tile small { font-size: 10.5px; color: var(--ink-soft); line-height: 1.3; }
+  .oc-ico {
+    width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: #fff;
+    background: linear-gradient(140deg, #60a5fa, #1e3a8a);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 4px 10px -4px rgba(37,99,235,.7);
+  }
+  .oc-studio-tile:nth-child(3) .oc-ico { background: linear-gradient(140deg, #f472b6, #7c3aed); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 4px 10px -4px rgba(124,58,237,.7); }
+
+  /* Menu nút + : ảnh & phòng thử đồ */
+  .oc-input-bar { position: relative; }
+  .oc-tools {
+    position: absolute; left: 0; bottom: calc(100% + 8px); width: 250px; padding: 6px; z-index: 5;
+    display: flex; flex-direction: column; gap: 2px; border-radius: 20px;
+    background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.95);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 1px 0 #fff, 0 18px 40px -14px rgba(15,23,42,.45);
+    animation: ocToolsIn .18s ease-out; transform-origin: bottom left;
+  }
+  .oc-tools[hidden] { display: none; }
+  @keyframes ocToolsIn { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+  .oc-tools button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 14px;
+    background: transparent; color: var(--ink); text-align: left; font-family: inherit; cursor: pointer;
+  }
+  .oc-tools button:hover, .oc-tools button:focus-visible { background: rgba(37,99,235,.1); outline: none; }
+  .oc-tools b { display: block; font-size: 13px; }
+  .oc-tools small { display: block; font-size: 11px; color: var(--ink-soft); }
+  .oc-tools .oc-ico { width: 32px; height: 32px; }
+  .oc-mini-btn.oc-cam[aria-expanded="true"] { background: #1e3a8a; color: #fff; }
+  .oc-mini-btn.oc-cam svg { transition: transform .2s; }
+  .oc-mini-btn.oc-cam[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+  .oc-input-bar {
+    margin: 0 12px 12px; padding: 5px; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.95); border-radius: 999px;
+    box-shadow: inset 0 1px 0 #fff, 0 10px 24px -12px rgba(15,23,42,.4);
+  }
+  .oc-input-bar input { background: transparent; border: 0; color: var(--ink); padding: 9px 6px; font-size: 13.5px; font-family: inherit; min-width: 0; }
+  .oc-input-bar input::placeholder { color: #64748b; }
+  .oc-input-bar:focus-within { box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgba(59,130,246,.25), 0 10px 24px -12px rgba(15,23,42,.4); }
+  .oc-send-btn {
+    width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: radial-gradient(circle at 30% 25%, #60a5fa, #2563eb 55%, #1e3a8a);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.6), 0 6px 14px -4px rgba(37,99,235,.7);
+    transition: transform .15s;
+  }
+  .oc-send-btn:hover { transform: scale(1.08); }
+  .oc-mini-btn:focus-visible, .oc-send-btn:focus-visible, .oc-chip:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .omnicare-widget-window { background: #f1f5ff; }
+  }
+  /* Điện thoại / máy tính bảng: đầu trang xuống dòng thay vì tràn ngang */
+  @media (max-width: 860px) {
+    .top-bar { display: none; }
+    .header-inner { flex-wrap: wrap; gap: 10px 14px; padding-left: 16px; padding-right: 16px; height: auto; padding-block: 10px; }
+    .main-nav { order: 3; width: 100%; overflow-x: auto; gap: 18px; scrollbar-width: none; }
+    .main-nav::-webkit-scrollbar { display: none; }
+    .header-actions { margin-left: auto; gap: 12px; }
+    .hs-search { width: 100% !important; order: 4; }
+    .hero h1, .hero-title { font-size: clamp(26px, 8vw, 44px); }
+    .value-strip-inner { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .value-item { min-width: 0; }
+  }
+  @media (max-width: 520px) {
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+    .p-actions { flex-direction: column; align-items: stretch; }
+    .omnicare-launcher { right: 12px; bottom: 12px; }
+    .omnicare-widget-window { right: 8px; left: 8px; width: auto; max-width: none; bottom: 76px; top: 12px; height: auto; max-height: none; border-radius: 24px; --glass-bg: rgba(248,250,255,.9); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .omnicare-widget-window.open { animation: none; }
+    .product-card, .product-img-wrap img { transition: none; }
+  }
+
+  /* ===== BỘ SƯU TẬP THEO MÙA ===== */
+  .season-wrap { max-width: 1320px; margin: 40px auto 8px; padding: 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .season-card {
+    position: relative; min-height: 300px; border: 0; border-radius: 24px; overflow: hidden; text-align: left;
+    background-size: cover; background-position: center; color: #fff;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 26px;
+    box-shadow: 0 24px 50px -24px rgba(15,23,42,.55); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+  }
+  .season-card::before { content: ""; position: absolute; inset: 0; z-index: 0; }
+  .season-card.winter::before { background: linear-gradient(180deg, rgba(15,23,42,0) 25%, rgba(15,23,42,.82)); }
+  .season-card.spring::before { background: linear-gradient(180deg, rgba(131,24,67,0) 25%, rgba(88,28,60,.78)); }
+  .season-card > * { position: relative; z-index: 1; }
+  .season-card:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -24px rgba(15,23,42,.7); }
+  .season-card:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+  .season-tag {
+    align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .6px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.5);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .season-title { font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
+  .season-sub { font-size: 14px; opacity: .9; }
+  .season-cta { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+  .p-badge.season.w { background: rgba(30,64,175,.85); }
+  .p-badge.season.s { background: rgba(219,39,119,.85); }
+  .filter-pill.pill-winter.active { background: #1e40af; border-color: #1e40af; }
+  .filter-pill.pill-spring.active { background: #db2777; border-color: #db2777; }
+  @media (max-width: 760px) {
+    .season-wrap { grid-template-columns: 1fr; padding: 0 16px; margin-top: 24px; }
+    .season-card { min-height: 220px; padding: 20px; }
+  }
+
+  /* ===== PHÒNG THỬ ĐỒ AI ===== */
+  .tryon-btn { position: absolute; top: 12px; right: 12px; z-index: 3; border: 1px solid rgba(255,255,255,.6); border-radius: 999px;
+    padding: 6px 12px; font: 700 12.5px inherit; font-family: inherit; color: #0f172a; cursor: pointer;
+    background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 16px -8px rgba(15,23,42,.4); }
+  .tryon-btn:hover { background: #fff; }
+  .oc-chip.studio { background: linear-gradient(135deg, rgba(219,234,254,.85), rgba(243,232,255,.8)); border-color: rgba(147,197,253,.7); }
+  .oc-chip.studio svg { color: #7c3aed; }
+  .oc-chip.studio:hover { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+  .oc-chip.studio:hover svg { color: #fff; }
+  .studio-backdrop { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(15,23,42,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .studio-backdrop.open { display: flex; }
+  .studio-card { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 24px; padding: 18px;
+    background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 30px 70px -20px rgba(15,23,42,.55);
+    backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+  .studio-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .studio-title { font-size: 18px; font-weight: 800; color: #0f172a; }
+  .studio-sub { font-size: 13px; color: #475569; margin-top: 2px; }
+  .studio-x { border: 0; background: rgba(15,23,42,.06); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+  .st-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .st-row label, .st-full { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: #334155; }
+  .st-row input, .st-full select { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; }
+  .st-tips { margin: 12px 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.6; }
+  .st-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #0f172a; padding: 10px 12px; border-radius: 12px; background: rgba(37,99,235,.07); }
+  .st-consent input { margin-top: 3px; }
+  .st-note { font-size: 12.5px; color: #475569; margin: 10px 0 0; }
+  .st-err { color: #b91c1c; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .st-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .st-actions.cam { justify-content: center; }
+  .st-btn { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; background: #1e3a8a; color: #fff; }
+  .st-btn.ghost { background: rgba(15,23,42,.07); color: #0f172a; }
+  .st-shutter { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #1e3a8a; background: #fff; cursor: pointer; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 30px #1e3a8a; order: 9; }
+  .st-shutter:disabled { opacity: .35; cursor: not-allowed; }
+  .st-auto { font-size: 13px; display: flex; gap: 5px; align-items: center; }
+  .st-stage { position: relative; aspect-ratio: 3 / 4; height: min(58vh, 520px); max-width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #0f172a; }
+  .st-stage video, .st-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .st-stage.shot img { object-fit: contain; background: #0f172a; }
+  .st-stage video.mirror { transform: scaleX(-1); }
+  .st-measure { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .st-bad { color: #b45309; font-weight: 600; }
+  .st-guide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; pointer-events: none; }
+  .st-hint { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center;
+    color: #fff; background: rgba(15,23,42,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .st-hint.warn { background: rgba(180,83,9,.78); }
+  .st-hint.ok { background: rgba(21,128,61,.8); }
+  .st-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 96px; font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); pointer-events: none; }
+  .st-wait { text-align: center; padding: 40px 10px; font-size: 14px; color: #0f172a; }
+  .st-spin { width: 42px; height: 42px; margin: 0 auto 14px; border-radius: 50%; border: 4px solid rgba(30,58,138,.18); border-top-color: #1e3a8a; animation: stspin 1s linear infinite; }
+  @keyframes stspin { to { transform: rotate(360deg); } }
+  .st-result { position: relative; border-radius: 18px; overflow: hidden; }
+  .st-result img { width: 100%; display: block; }
+  .st-tag { position: absolute; top: 10px; left: 10px; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; color: #fff; background: rgba(15,23,42,.65); }
+  .st-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .st-compare figure { margin: 0; }
+  .st-compare img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; display: block; background: #e2e8f0; }
+  .st-compare figcaption { font-size: 12px; text-align: center; margin-top: 4px; color: #334155; }
+  @media (max-width: 520px) { .studio-backdrop { padding: 0; align-items: flex-end; } .studio-card { border-radius: 22px 22px 0 0; max-height: 96vh; } }
+
+  .st-lbl { font-size: 12.5px; font-weight: 600; color: #334155; margin: 12px 0 6px; }
+  .st-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .st-part { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; cursor: pointer;
+    border: 1.5px solid #cbd5e1; background: #fff; font: inherit; color: #0f172a; }
+  .st-part span { font-size: 22px; line-height: 1.1; }
+  .st-part b { font-size: 13.5px; }
+  .st-part small { font-size: 11.5px; color: #64748b; }
+  .st-part.on { border-color: #1e3a8a; background: rgba(30,58,138,.08); box-shadow: 0 0 0 3px rgba(30,58,138,.12); }
+  .st-part-tag { position: absolute; top: 10px; left: 10px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: #fff; background: rgba(15,23,42,.55); }
+
+  /* ===== KHUNG CHAT MỞ RỘNG + XEM ẢNH TO ===== */
+  .oc-expand-btn .ic-shrink { display: none; }
+  .omnicare-widget-window.expanded .oc-expand-btn .ic-grow { display: none; }
+  .omnicare-widget-window.expanded .oc-expand-btn .ic-shrink { display: inline; }
+  .omnicare-widget-window { transition: width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1); }
+  @media (min-width: 521px) {
+    .omnicare-widget-window.expanded { width: min(580px, calc(100vw - 48px)); height: calc(100vh - 112px); max-height: none; }
+    .omnicare-widget-window.expanded .oc-messages { padding: 18px 20px; }
+    .omnicare-widget-window.expanded .oc-bubble-agent { max-width: 92%; font-size: 14px; }
+    .omnicare-widget-window.expanded .oc-bubble-user { font-size: 14px; }
+    /* thẻ sản phẩm 2 cột, ảnh to */
+    .omnicare-widget-window.expanded .oc-pcard-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .omnicare-widget-window.expanded .oc-pcard-list .oc-bundle { grid-column: 1 / -1; }
+    .omnicare-widget-window.expanded .oc-pcard { flex-direction: column; align-items: stretch; padding: 8px; gap: 8px; }
+    .omnicare-widget-window.expanded .oc-pcard img { width: 100%; height: 170px; border-radius: 10px; }
+    .omnicare-widget-window.expanded .oc-pcard-act { flex-wrap: wrap; }
+    .omnicare-widget-window.expanded .oc-pcard-act button { flex: 1; }
+    .omnicare-widget-window.expanded .oc-chat-thumb { max-width: 300px; max-height: 260px; }
+  }
+  @media (max-width: 520px) { .oc-expand-btn { display: none; } }
+  #ocMessages img { cursor: zoom-in; }
+  .oc-lightbox { position: fixed; inset: 0; margin: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 28px;
+    background: rgba(15,23,42,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: zoom-out; animation: ocFade .2s ease; }
+  .oc-lightbox img { max-width: min(92vw, 900px); max-height: 86vh; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5); object-fit: contain; background: #0f172a; }
+  .oc-lightbox figcaption { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #e2e8f0; font-size: 13px; }
+  .oc-lightbox button { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.15); color: #fff; font-size: 20px; cursor: pointer; }
+  @keyframes ocFade { from { opacity: 0; } }
+
+  /* ===== KÉO KHUNG CHAT BẰNG CHUỘT ===== */
+  @media (min-width: 521px) {
+    .oc-head { cursor: grab; user-select: none; touch-action: none; position: relative; }
+    .oc-head button, .oc-head a { cursor: pointer; }
+    .omnicare-widget-window.dragging { transition: none !important; box-shadow: 0 30px 70px -10px rgba(15,23,42,.45); }
+    .omnicare-widget-window.dragging .oc-head { cursor: grabbing; }
+  }
+  .oc-drag-hint { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); width: 36px; height: 4px; border-radius: 4px;
+    background: rgba(30,58,138,.18); pointer-events: none; }
+  @media (max-width: 520px) { .oc-drag-hint { display: none; } }
 </style>
 </head>
 <body>
@@ -880,6 +1240,22 @@
   </div>
 </div>
 
+<!-- 4b. BỘ SƯU TẬP THEO MÙA -->
+<section class="season-wrap">
+  <button class="season-card winter" onclick="openCollection('Mùa Đông 2026')" style="background-image:url('https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=900&h=700&fit=crop&q=80')">
+    <span class="season-tag">❄ Thu Đông 2026</span>
+    <span class="season-title">Ấm áp mà vẫn gọn nhẹ</span>
+    <span class="season-sub">Măng tô dạ, áo phao, da lộn lót lông, mũ len · 9 thiết kế</span>
+    <span class="season-cta">Xem bộ sưu tập →</span>
+  </button>
+  <button class="season-card spring" onclick="openCollection('Mùa Xuân 2027')" style="background-image:url('https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=900&h=700&fit=crop&q=80')">
+    <span class="season-tag">✿ Xuân 2027</span>
+    <span class="season-title">Nhẹ, thoáng, sắc pastel</span>
+    <span class="season-sub">Đầm hoa voan, sơ mi lụa, linen, blazer pastel · 10 thiết kế</span>
+    <span class="season-cta">Xem bộ sưu tập →</span>
+  </button>
+</section>
+
 <!-- 5. PRODUCT CATALOG -->
 <main class="main-container" id="catalog">
   <div class="section-head">
@@ -888,7 +1264,14 @@
       <p class="section-sub">Thiết kế tối giản, chất liệu công nghệ cao — Bấm "🤖 Hỏi AI" trên từng sản phẩm để được OmniCare tư vấn ngay</p>
     </div>
     <div class="filter-pills">
-      <button class="filter-pill active" onclick="filterByCategory('all', this)">Tất cả (8)</button>
+      <button class="filter-pill active" id="pillAll" onclick="filterByCategory('all', this)">Tất cả</button>
+      <button class="filter-pill pill-winter" onclick="filterByCategory('Mùa Đông 2026', this)">❄ Mùa đông</button>
+      <button class="filter-pill pill-spring" onclick="filterByCategory('Mùa Xuân 2027', this)">✿ Mùa xuân</button>
+      <button class="filter-pill" onclick="filterByCategory('Áo Khoác', this)">Áo khoác</button>
+      <button class="filter-pill" onclick="filterByCategory('Áo Nỉ', this)">Áo nỉ &amp; Len</button>
+      <button class="filter-pill" onclick="filterByCategory('Đầm & Váy', this)">Đầm &amp; Váy</button>
+      <button class="filter-pill" onclick="filterByCategory('Quần', this)">Quần</button>
+      <button class="filter-pill" onclick="filterByCategory('Phụ kiện', this)">Phụ kiện</button>
       <button class="filter-pill" onclick="filterByCategory('UV Protection', this)">Chống nắng UV</button>
       <button class="filter-pill" onclick="filterByCategory('AIRism', this)">Làm mát AIRism</button>
       <button class="filter-pill" onclick="filterByCategory('Nữ', this)">Nữ</button>
@@ -972,12 +1355,13 @@
 </button>
 
 <div class="omnicare-widget-window" id="ocWidget">
-  <div class="oc-head">
+  <div class="oc-head" id="ocHead" title="Kéo để di chuyển · nháy đúp để về chỗ cũ"><span class="oc-drag-hint" aria-hidden="true"></span>
     <div>
-      <div class="oc-head-title">🤖 OmniCare AI · Trợ lý NORIVA</div>
+      <div class="oc-head-title"><span class="oc-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><path d="M47.6 27.2A16 16 0 1 1 39.4 17.2" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="45" cy="19.6" r="4.4" fill="#fff"/><path d="M32 25.5l1.7 4.8 4.8 1.7-4.8 1.7L32 38.5l-1.7-4.8-4.8-1.7 4.8-1.7z" fill="#bfdbfe"/></svg></span><span>OmniCare AI<small>Trợ lý NORIVA · trực tuyến</small></span></div>
     </div>
     <div class="oc-head-actions">
-      <button class="oc-mini-btn" onclick="toggleWidget()">✕</button>
+      <button class="oc-mini-btn oc-expand-btn" id="ocExpandBtn" onclick="toggleExpand()" aria-label="Phóng to khung chat" title="Phóng to"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="ic-grow" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/><path class="ic-shrink" d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg></button>
+      <button class="oc-mini-btn" onclick="toggleWidget()" aria-label="Đóng chat"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
   </div>
 
@@ -986,12 +1370,25 @@
   <div class="oc-chips" id="ocChips"></div>
 
   <div class="oc-input-bar">
-    <button class="oc-mini-btn" style="padding:0 10px;font-size:15px" title="Gửi ảnh: tìm mẫu giống ảnh, hoặc báo sản phẩm lỗi" onclick="pickImage()">📷</button>
+    <div class="oc-tools" id="ocTools" role="menu" hidden></div>
+    <button class="oc-mini-btn oc-cam" id="ocToolsBtn" title="Ảnh & phòng thử đồ AI" aria-label="Mở công cụ ảnh" aria-expanded="false" onclick="toggleOcTools(event)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <input type="file" id="storeImgInput" accept="image/*" style="display:none" onchange="handleStoreImageFile(this)">
-    <input type="text" id="ocInput" placeholder="Nhập câu hỏi, hoặc bấm 📷 gửi ảnh..." onkeydown="if(event.key==='Enter')sendStoreChat()">
-    <button class="oc-send-btn" onclick="sendStoreChat()">Gửi</button>
+    <input type="text" id="ocInput" placeholder="Hỏi về size, giá, đơn hàng…" onkeydown="if(event.key==='Enter')sendStoreChat()">
+    <button class="oc-send-btn" onclick="sendStoreChat()" aria-label="Gửi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>
+
+<!-- PHÒNG THỬ ĐỒ AI: camera có hướng dẫn -->
+<div class="studio-backdrop" id="studio" onclick="if(event.target===this)closeStudio()">
+  <div class="studio-card" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="studio-head">
+      <div><div class="studio-title" id="studioTitle">Phòng thử đồ AI</div><div class="studio-sub" id="studioSub"></div></div>
+      <button class="studio-x" onclick="closeStudio()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="studio-body" id="studioBody"></div>
+  </div>
+</div>
+<input type="file" id="studioFile" accept="image/*" style="display:none" onchange="studioUpload(this)">
 
 <footer>
   <div class="footer-inner">
@@ -1070,6 +1467,302 @@ const PRODUCTS = [
     colors: ['#0f172a', '#78350f'],
     rating: '4.9', reviews: 142,
     img: 'img/p8.jpg'
+  },
+  {
+    id: 'p9', gender: 'Nam', category: 'Áo Thun',
+    name: 'Áo Thun Supima Cotton Cổ Tròn',
+    price: 293000, oldPrice: null, badge: 'BEST SELLER', tech: 'SUPIMA COTTON',
+    colors: ["#0f172a", "#ffffff", "#9ca3af"],
+    rating: '4.9', reviews: 803,
+    img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p10', gender: 'Nam', category: 'Quần',
+    name: 'Quần Jeans Slim Fit Vải Selvedge',
+    price: 980000, oldPrice: 1176000, badge: 'LIMITED OFFER', tech: 'SELVEDGE',
+    colors: ["#1e293b", "#0f172a"],
+    rating: '4.8', reviews: 276,
+    img: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p11', gender: 'Nam / Nữ', category: 'Áo Khoác',
+    name: 'Áo Khoác Bomber Vải Nhẹ Chống Gió',
+    price: 882000, oldPrice: null, badge: 'NEW', tech: 'WINDPROOF',
+    colors: ["#b45f3c", "#0f172a", "#4d5d3a"],
+    rating: '4.8', reviews: 188,
+    img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p12', gender: 'Nam', category: 'Áo Khoác',
+    name: 'Áo Khoác Denim Wash Cổ Điển',
+    price: 980000, oldPrice: 1176000, badge: 'LIMITED OFFER', tech: 'DENIM',
+    colors: ["#5b7fa6"],
+    rating: '4.7', reviews: 152,
+    img: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p13', gender: 'Nam / Nữ', category: 'Áo Nỉ',
+    name: 'Áo Hoodie Nỉ Bông Dày Dặn',
+    price: 686000, oldPrice: null, badge: 'BEST SELLER', tech: 'FLEECE',
+    colors: ["#9ca3af", "#0f172a", "#f5f0e6"],
+    rating: '4.9', reviews: 540,
+    img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p14', gender: 'Nam / Nữ', category: 'Áo Nỉ',
+    name: 'Áo Sweatshirt Cổ Tròn Basic',
+    price: 489000, oldPrice: 588000, badge: 'LIMITED OFFER', tech: 'SOFT TOUCH',
+    colors: ["#ffffff", "#9ca3af", "#1e3a8a"],
+    rating: '4.8', reviews: 321,
+    img: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p15', gender: 'Nữ', category: 'Quần',
+    name: 'Quần Jogger Vải Mềm Dáng Suông',
+    price: 588000, oldPrice: null, badge: 'NEW', tech: 'DRY-EX',
+    colors: ["#e8b4a6", "#e7dccb", "#0f172a"],
+    rating: '4.7', reviews: 143,
+    img: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p16', gender: 'Nữ', category: 'Đầm & Váy',
+    name: 'Đầm Maxi Lụa Xếp Tầng',
+    price: 1176000, oldPrice: 1372000, badge: 'LIMITED OFFER', tech: 'SILK TOUCH',
+    colors: ["#dc2626", "#0f172a"],
+    rating: '4.9', reviews: 97,
+    img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p17', gender: 'Nữ', category: 'Đầm & Váy',
+    name: 'Đầm Xòe Họa Tiết Thắt Eo',
+    price: 784000, oldPrice: null, badge: 'NEW', tech: 'COTTON',
+    colors: ["#b91c1c"],
+    rating: '4.8', reviews: 118,
+    img: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p18', gender: 'Nam / Nữ', category: 'Áo Len',
+    name: 'Áo Len Cổ Tròn Extra Fine Merino',
+    price: 784000, oldPrice: null, badge: 'CLASSIC', tech: 'MERINO',
+    colors: ["#7f1d1d", "#1e3a8a", "#f5f0e6", "#0f172a", "#eab308"],
+    rating: '4.9', reviews: 462,
+    img: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p19', gender: 'Nữ', category: 'Đầm & Váy',
+    name: 'Chân Váy Xếp Ly Dáng Ngắn',
+    price: 489000, oldPrice: 588000, badge: 'LIMITED OFFER', tech: 'PLEATED',
+    colors: ["#0f172a", "#1e3a8a"],
+    rating: '4.7', reviews: 209,
+    img: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p20', gender: 'Nam / Nữ', category: 'Phụ kiện', sizes: { FreeSize: 1 },
+    name: 'Balo Chống Nước Đựng Laptop 15 inch',
+    price: 784000, oldPrice: null, badge: 'NEW', tech: 'WATER REPELLENT',
+    colors: ["#1e3a8a", "#0f172a"],
+    rating: '4.9', reviews: 265,
+    img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p21', gender: 'Nam / Nữ', category: 'Phụ kiện', sizes: { FreeSize: 1 },
+    name: 'Mũ Lưỡi Trai Vải Wash',
+    price: 293000, oldPrice: null, badge: 'CLASSIC', tech: 'UV CUT',
+    colors: ["#4b5563", "#e7dccb"],
+    rating: '4.8', reviews: 330,
+    img: 'https://images.unsplash.com/photo-1521369909029-2afed882baee?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p22', gender: 'Nam', category: 'Sơ Mi',
+    name: 'Áo Sơ Mi Denim Chambray Dài Tay',
+    price: 686000, oldPrice: null, badge: 'NEW', tech: 'CHAMBRAY',
+    colors: ["#7aa0c4"],
+    rating: '4.8', reviews: 134,
+    img: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p23', gender: 'Nam', category: 'Áo Khoác',
+    name: 'Áo Blazer Co Giãn Dáng Ôm',
+    price: 1470000, oldPrice: 1764000, badge: 'LIMITED OFFER', tech: '2-WAY STRETCH',
+    colors: ["#1e3a8a", "#374151"],
+    rating: '4.9', reviews: 88,
+    img: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p24', gender: 'Nam / Nữ', category: 'Phụ kiện', sizes: { FreeSize: 1 },
+    name: 'Tất Cotton Họa Tiết Vui Nhộn (3 đôi)',
+    price: 147000, oldPrice: null, badge: 'NEW', tech: 'COMBED COTTON',
+    colors: ["#ffffff", "#dc2626"],
+    rating: '4.7', reviews: 402,
+    img: 'https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p25', gender: 'Nữ', category: 'Quần',
+    name: 'Quần Short Jeans Rách Gấu',
+    price: 489000, oldPrice: null, badge: 'NEW', tech: 'DENIM',
+    colors: ["#a5c4e0"],
+    rating: '4.6', reviews: 176,
+    img: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p26', gender: 'Nữ', category: 'Áo Nỉ',
+    name: 'Áo Nỉ Oversize Màu Pastel',
+    price: 588000, oldPrice: 686000, badge: 'LIMITED OFFER', tech: 'FLEECE',
+    colors: ["#ea580c", "#e7dccb", "#93c5fd"],
+    rating: '4.8', reviews: 219,
+    img: 'https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p27', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Măng Tô Dạ Dáng Dài Hai Hàng Khuy',
+    price: 1960000, oldPrice: 2352000, badge: 'LIMITED OFFER', tech: 'WOOL BLEND',
+    colors: ["#a0764a", "#0f172a"],
+    rating: '4.9', reviews: 156,
+    img: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p28', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Parka Lót Lông Cừu Có Mũ',
+    price: 1568000, oldPrice: null, badge: 'NEW', tech: 'HEATTECH',
+    colors: ["#4d5d3a", "#0f172a"],
+    rating: '4.8', reviews: 98,
+    img: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p29', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Phao Dáng Ngắn Siêu Ấm',
+    price: 1274000, oldPrice: 1470000, badge: 'LIMITED OFFER', tech: 'DOWN 90/10',
+    colors: ["#eab308", "#0f172a", "#f8fafc"],
+    rating: '4.9', reviews: 211,
+    img: 'https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p30', gender: 'Nam', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Khoác Da Biker Cổ Bẻ',
+    price: 1764000, oldPrice: null, badge: 'NEW', tech: 'VEGAN LEATHER',
+    colors: ["#0f172a"],
+    rating: '4.7', reviews: 74,
+    img: 'https://images.unsplash.com/photo-1520975954732-35dd22299614?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p31', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Khoác Da Lộn Lót Lông Sherpa',
+    price: 1862000, oldPrice: 2156000, badge: 'LIMITED OFFER', tech: 'SHERPA',
+    colors: ["#7c4a2d", "#f5f0e6"],
+    rating: '4.8', reviews: 63,
+    img: 'https://images.unsplash.com/photo-1608063615781-e2ef8c73d114?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p32', gender: 'Nam / Nữ', category: 'Phụ kiện', collection: 'Mùa Đông 2026', sizes: { FreeSize: 1 },
+    name: 'Mũ Len Beanie Dệt Kim',
+    price: 245000, oldPrice: null, badge: 'NEW', tech: 'HEATTECH KNIT',
+    colors: ["#b91c1c", "#f9a8d4", "#facc15", "#0f172a"],
+    rating: '4.9', reviews: 388,
+    img: 'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p33', gender: 'Nam', category: 'Áo Nỉ', collection: 'Mùa Đông 2026',
+    name: 'Áo Hoodie Nỉ Lót Lông Giữ Nhiệt',
+    price: 784000, oldPrice: null, badge: 'BEST SELLER', tech: 'HEATTECH FLEECE',
+    colors: ["#4b5563", "#0f172a", "#f5f0e6"],
+    rating: '4.9', reviews: 467,
+    img: 'https://images.unsplash.com/photo-1572495641004-28421ae52e52?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p34', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Khoác Dạ Kẻ Caro Dáng Suông',
+    price: 1470000, oldPrice: null, badge: 'NEW', tech: 'WOOL BLEND',
+    colors: ["#1e3a5f"],
+    rating: '4.8', reviews: 89,
+    img: 'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p35', gender: 'Nam', category: 'Áo Khoác', collection: 'Mùa Đông 2026',
+    name: 'Áo Khoác Jeans Lót Lông Sherpa',
+    price: 1176000, oldPrice: 1372000, badge: 'LIMITED OFFER', tech: 'SHERPA',
+    colors: ["#3b5b85"],
+    rating: '4.8', reviews: 142,
+    img: 'https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p36', gender: 'Nữ', category: 'Đầm & Váy', collection: 'Mùa Xuân 2027',
+    name: 'Đầm Trễ Vai Vải Cotton Trắng',
+    price: 686000, oldPrice: null, badge: 'NEW', tech: 'COTTON',
+    colors: ["#ffffff"],
+    rating: '4.8', reviews: 132,
+    img: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p37', gender: 'Nữ', category: 'Đầm & Váy', collection: 'Mùa Xuân 2027',
+    name: 'Đầm Hoa Nhí Vải Voan Bay',
+    price: 882000, oldPrice: 980000, badge: 'LIMITED OFFER', tech: 'CHIFFON',
+    colors: ["#f9a8d4", "#93c5fd"],
+    rating: '4.9', reviews: 176,
+    img: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p38', gender: 'Nữ', category: 'Sơ Mi', collection: 'Mùa Xuân 2027',
+    name: 'Áo Sơ Mi Lụa Cổ Thắt Nơ',
+    price: 735000, oldPrice: null, badge: 'NEW', tech: 'SILK TOUCH',
+    colors: ["#ffffff", "#f5f0e6"],
+    rating: '4.8', reviews: 104,
+    img: 'https://images.unsplash.com/photo-1583846717393-dc2412c95ed7?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p39', gender: 'Nữ', category: 'Đầm & Váy', collection: 'Mùa Xuân 2027',
+    name: 'Chân Váy Bút Chì Cài Khuy',
+    price: 588000, oldPrice: null, badge: 'CLASSIC', tech: '2-WAY STRETCH',
+    colors: ["#1e3a8a", "#0f172a"],
+    rating: '4.7', reviews: 87,
+    img: 'https://images.unsplash.com/photo-1608234807905-4466023792f5?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p40', gender: 'Nữ', category: 'Quần', collection: 'Mùa Xuân 2027',
+    name: 'Quần Ống Rộng Kẻ Sọc',
+    price: 686000, oldPrice: 784000, badge: 'LIMITED OFFER', tech: 'DRAPE',
+    colors: ["#0f172a"],
+    rating: '4.7', reviews: 119,
+    img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p41', gender: 'Nữ', category: 'Đầm & Váy', collection: 'Mùa Xuân 2027',
+    name: 'Đầm Suông Pastel Dáng Midi',
+    price: 784000, oldPrice: null, badge: 'NEW', tech: 'LINEN BLEND',
+    colors: ["#bfdbfe", "#fbcfe8"],
+    rating: '4.8', reviews: 95,
+    img: 'https://images.unsplash.com/photo-1617922001439-4a2e6562f328?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p42', gender: 'Nữ', category: 'Sơ Mi', collection: 'Mùa Xuân 2027',
+    name: 'Áo Kiểu Trễ Vai Tay Bèo',
+    price: 539000, oldPrice: null, badge: 'NEW', tech: 'COTTON',
+    colors: ["#ffffff"],
+    rating: '4.7', reviews: 81,
+    img: 'https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p43', gender: 'Nam', category: 'Áo Thun', collection: 'Mùa Xuân 2027',
+    name: 'Áo Thun Linen Pha Cổ Tròn',
+    price: 392000, oldPrice: null, badge: 'BEST SELLER', tech: 'PREMIUM LINEN',
+    colors: ["#ffffff", "#e7dccb", "#bae6fd"],
+    rating: '4.9', reviews: 356,
+    img: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p44', gender: 'Nữ', category: 'Sơ Mi', collection: 'Mùa Xuân 2027',
+    name: 'Áo Sơ Mi Thêu Họa Tiết Hoa',
+    price: 637000, oldPrice: 735000, badge: 'LIMITED OFFER', tech: 'EMBROIDERY',
+    colors: ["#ffffff"],
+    rating: '4.8', reviews: 67,
+    img: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600&h=800&fit=crop&q=80'
+  },
+  {
+    id: 'p45', gender: 'Nữ', category: 'Áo Khoác', collection: 'Mùa Xuân 2027',
+    name: 'Áo Blazer Hồng Pastel Dáng Rộng',
+    price: 1078000, oldPrice: null, badge: 'NEW', tech: 'LIGHT WEIGHT',
+    colors: ["#f9a8d4"],
+    rating: '4.8', reviews: 58,
+    img: 'https://images.unsplash.com/photo-1485462537746-965f33f7f6a7?w=600&h=800&fit=crop&q=80'
   }
 ];
 
@@ -1095,19 +1788,27 @@ const ls = {
 };
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 
+// Ảnh không tải được (mất mạng, link hỏng) thì thay bằng khung chữ thay vì ô trống
+function imgFallback(img) {
+  img.onerror = null;
+  const t = esc(img.alt || 'NORIVA').slice(0, 40);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0e7ff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient></defs><rect width="300" height="360" fill="url(#g)"/><text x="150" y="170" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="800" fill="#1e3a8a">NORIVA</text><text x="150" y="200" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#64748b">${t}</text></svg>`);
+}
 // ============ SẢN PHẨM ============
 function renderProducts(list) {
   document.getElementById('productGrid').innerHTML = list.map(p => `
     <div class="product-card">
       <div class="product-img-wrap">
-        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy">
+        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="imgFallback(this)">
         <div class="badge-stack">
           ${p.badge ? `<span class="p-badge ${p.oldPrice ? 'sale' : ''}">${esc(p.badge)}</span>` : ''}
           ${p.tech ? `<span class="p-badge tech">${esc(p.tech)}</span>` : ''}
+          ${p.collection ? `<span class="p-badge season ${p.collection.includes('Đông') ? 'w' : 's'}">${p.collection.includes('Đông') ? '❄ Đông 2026' : '✿ Xuân 2027'}</span>` : ''}
         </div>
         <button class="ask-ai-overlay" onclick="askAboutProduct('${p.id}')">
           🤖 Hỏi AI tư vấn
         </button>
+        <button class="tryon-btn" onclick="openStudio('tryon', '${p.id}')" title="Thử đồ ảo bằng ảnh của bạn">👗 Thử đồ</button>
       </div>
       <div class="swatches-row">
         <div class="swatches">${p.colors.map(c => `<span class="swatch" style="background:${c}"></span>`).join('')}</div>
@@ -1126,6 +1827,12 @@ function renderProducts(list) {
       </div>
     </div>`).join('');
 }
+// Bấm thẻ bộ sưu tập: bật nút lọc tương ứng rồi cuộn xuống danh mục
+function openCollection(col) {
+  const btn = [...document.querySelectorAll('.filter-pill')].find(b => (b.getAttribute('onclick') || '').includes(col));
+  filterByCategory(col, btn);
+  document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+}
 function filterByCategory(cat, btn) {
   VIEW_GENDER = cat === 'Nữ' ? 'nu' : cat === 'Nam' ? 'nam' : cat === 'all' ? null : VIEW_GENDER;
   if (btn) {
@@ -1134,7 +1841,7 @@ function filterByCategory(cat, btn) {
   }
   if (cat === 'all') return renderProducts(PRODUCTS);
   if (cat === 'sale') return renderProducts(PRODUCTS.filter(p => p.oldPrice));
-  renderProducts(PRODUCTS.filter(p => p.category.includes(cat) || p.gender.includes(cat)));
+  renderProducts(PRODUCTS.filter(p => p.collection === cat || p.category.includes(cat) || p.gender.includes(cat) || (cat === 'Áo Nỉ' && p.category === 'Áo Len')));
 }
 function searchProducts(q) {
   const f = q.trim().toLowerCase();
@@ -1190,7 +1897,18 @@ const GUEST = { code: randKey(4).toUpperCase(), key: randKey(20) };
     localStorage.removeItem('noriva_guest_code');
   } catch (e) {}
 })();
-// Thành viên: giữ lịch sử trên trình duyệt này, mã phiên kèm khóa ngẫu nhiên riêng của trình duyệt (không đoán được).
+// Mỗi lần mở / tải lại trang là một phiên mới: đăng xuất tài khoản khách, giỏ của khách chưa đăng nhập trống,
+// cuộc chat mới (đổi khóa phiên thành viên nên đăng nhập lại cũng là hội thoại mới). Tài khoản đã đăng ký và giỏ
+// theo tài khoản vẫn giữ; hội thoại cũ vẫn nằm trên server cho trang Admin.
+(function freshVisit() {
+  try {
+    ls.set('noriva_current', null);
+    ls.set('noriva_member_keys', {});
+    ls.set('noriva_closed_view', null);
+    sessionStorage.removeItem('noriva_cart_guest');
+  } catch (e) {}
+})();
+// Thành viên: mã phiên kèm khóa ngẫu nhiên (không đoán được), đổi mới mỗi lần mở trang.
 function memberKey(memberId) {
   const keys = ls.get('noriva_member_keys', {});
   if (!keys[memberId]) { keys[memberId] = randKey(16); ls.set('noriva_member_keys', keys); }
@@ -1487,11 +2205,93 @@ function onConversationClosed(sid) {
   renderChat();
 }
 
+// Phóng to / thu nhỏ khung chat (nhớ lựa chọn trên máy khách)
+// ===== Kéo khung chat bằng chuột (máy tính) =====
+// Kéo ở thanh tiêu đề; vị trí lưu ở localStorage['noriva_chat_pos'] và luôn được giữ trong màn hình.
+// Nháy đúp thanh tiêu đề để về góc phải dưới như mặc định. Điện thoại (<= 520px) khung chat tràn màn hình nên không kéo.
+const CHAT_POS_KEY = 'noriva_chat_pos';
+function chatDraggable() { return window.innerWidth > 520; }
+function placeChat(left, top, save) {
+  const w = document.getElementById('ocWidget');
+  if (!chatDraggable()) { w.style.left = w.style.top = w.style.right = w.style.bottom = ''; return; }
+  const W = w.offsetWidth, H = w.offsetHeight, m = 8;  // offset*: không bị ảnh hưởng bởi hiệu ứng phóng khi mở
+  left = Math.min(Math.max(m, left), Math.max(m, innerWidth - W - m));
+  top = Math.min(Math.max(m, top), Math.max(m, innerHeight - H - m));
+  Object.assign(w.style, { left: left + 'px', top: top + 'px', right: 'auto', bottom: 'auto' });
+  if (save) localStorage.setItem(CHAT_POS_KEY, JSON.stringify({ left, top }));
+}
+function resetChatPos() {
+  const w = document.getElementById('ocWidget');
+  w.style.left = w.style.top = w.style.right = w.style.bottom = '';
+  localStorage.removeItem(CHAT_POS_KEY);
+}
+function restoreChatPos() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(CHAT_POS_KEY) || 'null'); } catch (e) {}
+  if (p && chatDraggable()) placeChat(p.left, p.top, false);
+}
+(function initChatDrag() {
+  if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', initChatDrag);
+  const w = document.getElementById('ocWidget'), head = document.getElementById('ocHead');
+  if (!w || !head) return;
+  let drag = null;
+  head.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !chatDraggable() || e.target.closest('button, a, input, select')) return;
+    const r = w.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.moved) { drag.moved = true; w.classList.add('dragging'); }
+    placeChat(e.clientX - drag.dx, e.clientY - drag.dy, false);
+  });
+  const end = e => {
+    if (!drag) return;
+    if (drag.moved) { const r = w.getBoundingClientRect(); placeChat(r.left, r.top, true); }
+    w.classList.remove('dragging'); drag = null;
+    try { head.releasePointerCapture(e.pointerId); } catch (x) {}
+  };
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
+  // khung đổi kích thước (phóng to / thu nhỏ): kéo khung về lại trong màn hình
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (w.style.left && !drag && w.classList.contains('open')) placeChat(parseFloat(w.style.left), parseFloat(w.style.top), true);
+  }).observe(w);
+  head.addEventListener('dblclick', e => { if (!e.target.closest('button')) resetChatPos(); });
+  // đổi kích thước cửa sổ / phóng to khung: kéo khung về lại trong màn hình
+  addEventListener('resize', () => { if (w.style.left) { const r = w.getBoundingClientRect(); placeChat(r.left, r.top, true); } else if (!chatDraggable()) resetChatPos(); });
+})();
+function toggleExpand(force) {
+  const w = document.getElementById('ocWidget');
+  const on = force !== undefined ? force : !w.classList.contains('expanded');
+  w.classList.toggle('expanded', on);
+  const b = document.getElementById('ocExpandBtn');
+  if (b) { b.title = on ? 'Thu nhỏ' : 'Phóng to'; b.setAttribute('aria-label', on ? 'Thu nhỏ khung chat' : 'Phóng to khung chat'); }
+  localStorage.setItem('noriva_chat_expanded', on ? '1' : '0');
+  const box = document.getElementById('ocMessages'); if (box) setTimeout(() => box.scrollTop = box.scrollHeight, 300);
+}
+// Bấm ảnh trong chat để xem to; bấm nền, nút × hoặc Esc để đóng
+function openLightbox(src, alt) {
+  closeLightbox();
+  const el = document.createElement('figure'); el.className = 'oc-lightbox'; el.id = 'ocLightbox';
+  el.innerHTML = `<img src="${esc(src)}" alt="${esc(alt || 'Ảnh')}"><figcaption>${esc(alt || '')}</figcaption><button aria-label="Đóng">×</button>`;
+  el.onclick = closeLightbox; document.body.appendChild(el);
+}
+function closeLightbox() { const el = document.getElementById('ocLightbox'); if (el) el.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+document.addEventListener('click', e => {
+  const img = e.target.closest && e.target.closest('#ocMessages img');
+  if (img) openLightbox(img.currentSrc || img.src, img.alt);
+});
+(function restoreExpand() {
+  if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', restoreExpand);
+  if (localStorage.getItem('noriva_chat_expanded') === '1') toggleExpand(true);
+})();
 function toggleWidget(forceOpen) {
   const w = document.getElementById('ocWidget');
   const next = forceOpen !== undefined ? forceOpen : !w.classList.contains('open');
   w.classList.toggle('open', next);
-  if (next) { renderChat(); document.getElementById('ocInput').focus(); }
+  if (next) { restoreChatPos(); renderChat(); document.getElementById('ocInput').focus(); }
 }
 function askAboutProduct(pid) {
   const p = PRODUCTS.find(x => x.id === pid);
@@ -1555,7 +2355,8 @@ function sizeSelect(p, attrs) {
   const keys = sizeKeys(p);
   if (keys.length === 1) return `<select ${attrs} hidden><option value="${esc(keys[0])}">${esc(keys[0])}</option></select>`;  // phụ kiện một cỡ: không hiện size
   const stock = (p && p.sizes && !Array.isArray(p.sizes)) ? p.sizes : {};
-  const def = keys.includes('M') && stock.M !== 0 ? 'M' : (keys.find(k => stock[k] !== 0) || keys[0]);
+  const def = p && p.pick_size && keys.includes(p.pick_size) && stock[p.pick_size] !== 0 ? p.pick_size
+    : keys.includes('M') && stock.M !== 0 ? 'M' : (keys.find(k => stock[k] !== 0) || keys[0]);
   return `<select ${attrs}>${keys.map(k => `<option value="${esc(k)}"${k === def ? ' selected' : ''}${stock[k] === 0 ? ' disabled' : ''}>Size ${esc(k)}${stock[k] === 0 ? ' (hết)' : ''}</option>`).join('')}</select>`;
 }
 function renderProductCards(prods, outfit = false) {
@@ -1606,27 +2407,69 @@ function agentBubble(m) {
   if (m.status === 'confirm') actions = `<div class="oc-actions"><button class="primary" onclick="sendStoreChat('Xác nhận')">✅ Xác nhận</button><button onclick="sendStoreChat('Không, giữ nguyên')">✕ Hủy bỏ</button></div>`;
   if (m.status === 'login_required') actions = `<div class="oc-actions"><button class="primary" onclick="openAuth('Đăng nhập để tra cứu đơn, báo lỗi sản phẩm và chat với nhân viên.', () => toggleWidget(true))">Đăng nhập</button><button onclick="openAuth('Tạo tài khoản NORIVA', () => toggleWidget(true));authTab('register')">Đăng ký</button></div>`;
   const prods = (m.products && m.products.length) ? m.products : matchProductsFallback(m.text, m.tools);
-  const cardsHtml = renderProductCards(prods, m.intent === 'outfit_advice');
+  const cardsHtml = renderProductCards(prods, m.intent === 'outfit_advice' || m.intent === 'wardrobe_outfit');
   return `<div class="oc-bubble-agent ${m.status === 'login_required' ? 'locked' : ''}"><div>${esc(m.text)}${cardsHtml}${actions}</div></div>`;
 }
 function renderChat() {
   const u = currentUser();
   const greet = u
-    ? `Chào ${esc(u.name.split(' ').slice(-1)[0])}! 👋 Mình là <b>OmniCare AI</b>. Mình có thể tra cứu đơn hàng, hỗ trợ đổi trả, tạo phiếu báo lỗi sản phẩm hoặc kết nối bạn với nhân viên.`
-    : 'Chào bạn! 👋 Mình là <b>OmniCare AI</b> — trợ lý của <b>NORIVA</b>.<br><br>Mình có thể tư vấn chọn size S/M/L/XL, giá & tồn kho, chính sách đổi trả và giao hàng. <b>Đăng nhập</b> để tra cứu đơn, báo lỗi sản phẩm và chat với nhân viên nhé.';
-  document.getElementById('ocMessages').innerHTML = `<div class="oc-bubble-agent">${greet}</div>` + myHistory().map(m => m.role === 'visitor'
-    ? `<div class="oc-bubble-user">${m.image_url ? `<img src="${esc(m.image_url)}" class="oc-chat-thumb" alt="${esc(m.image_name || 'Ảnh')}">` : ''}${m.image_name ? `<div style="margin-bottom:4px;font-size:11.5px;opacity:.9">🖼️ Ảnh: <b>${esc(m.image_name)}</b></div>` : ''}${esc(m.text)}</div>`
+    ? `Chào ${esc(u.name.split(' ').slice(-1)[0])}! 👋 Mình có thể tra đơn, hỗ trợ đổi trả, báo lỗi sản phẩm hoặc nối máy với nhân viên.`
+    : 'Chào bạn! 👋 Mình là <b>OmniCare AI</b> của <b>NORIVA</b>, tư vấn size, giá, tồn kho và đổi trả. <b>Đăng nhập</b> để tra đơn và báo lỗi sản phẩm.';
+  const history = myHistory();
+  // Lời chào kèm 3 ô Phòng thử đồ AI, chỉ hiện khi chưa có tin nhắn (sau đó vẫn mở được bằng nút +)
+  const studioGrid = history.length ? '' : `<div class="oc-studio-grid">${STUDIO_TOOLS.map(([mode, icon, title, sub]) =>
+    `<button class="oc-studio-tile" onclick="openStudio('${mode}', FOCUS_PRODUCT)"><span class="oc-ico">${ico(icon, 18)}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div>`;
+  document.getElementById('ocMessages').innerHTML = `<div class="oc-bubble-agent">${greet}</div>${studioGrid}` + history.map(m => m.role === 'visitor'
+    ? `<div class="oc-bubble-user">${m.image_url ? `<img src="${esc(m.image_url)}" class="oc-chat-thumb" alt="${esc(m.image_name || 'Ảnh')}">` : ''}${m.image_name ? `<div style="margin-bottom:4px;font-size:11.5px;opacity:.9">${!m.image_url && /^Số đo dáng người/.test(m.image_name) ? '📏 <b>Số đo dáng người</b> · ảnh không gửi đi' : `🖼️ Ảnh: <b>${esc(m.image_name)}</b>`}</div>` : ''}${esc(m.text)}</div>`
     : agentBubble(m)).join('');
   const chips = u
-    ? [['📦 Đơn hàng của tôi', 'Đơn hàng của tôi đang ở đâu?'], ['📸 Gửi ảnh lỗi tạo phiếu', null], ['📷 Tìm theo ảnh', 'img-search'], ['🙋 Gặp nhân viên', 'Cho tôi gặp nhân viên']]
-    : [['🧥 Giá & tồn kho áo UV', 'Áo Khoác Parka Chống UV giá bao nhiêu, còn size L không?'], ['🛒 Tổng tiền giỏ hàng', 'Tổng thanh toán giỏ hàng của mình là bao nhiêu?'], ['📷 Tìm theo ảnh', 'img-search'], ['🔄 Đổi trả bao lâu?', 'Chính sách đổi trả trong bao nhiêu ngày?'], ['🚚 Phí ship', 'Phí ship cho đơn 300 nghìn là bao nhiêu?']];
-  document.getElementById('ocChips').innerHTML = chips.map(([label, q]) => q === 'img-search'
-    ? `<button class="oc-chip" onclick="pickImage('search')">${label}</button>`
-    : q
-    ? `<button class="oc-chip" onclick="sendStoreChat(${esc(JSON.stringify(q))})">${label}</button>`
-    : `<button class="oc-chip" onclick="sendStoreVisionDemo()">${label}</button>`).join('');
+    ? [['box', 'Đơn của tôi', 'Đơn hàng của tôi đang ở đâu?'], ['refresh', 'Đổi trả', 'Chính sách đổi trả trong bao nhiêu ngày?'], ['user', 'Gặp nhân viên', 'Cho tôi gặp nhân viên']]
+    : [['tag', 'Giá & tồn kho', 'Áo Khoác Parka Chống UV giá bao nhiêu, còn size L không?'], ['cart', 'Tổng giỏ hàng', 'Tổng thanh toán giỏ hàng của mình là bao nhiêu?'], ['refresh', 'Đổi trả', 'Chính sách đổi trả trong bao nhiêu ngày?']];
+  // Khi đã chat (3 ô thử đồ ẩn đi), đưa 3 tính năng camera lên đầu hàng chip để luôn thấy
+  const studioChips = history.length ? STUDIO_TOOLS.map(([mode, icon, title]) =>
+    `<button class="oc-chip studio" onclick="openStudio('${mode}', FOCUS_PRODUCT)">${ico(icon, 14)}<span>${title}</span></button>`).join('') : '';
+  document.getElementById('ocChips').innerHTML = studioChips + chips.map(([icon, label, q]) =>
+    `<button class="oc-chip" onclick="sendStoreChat(${esc(JSON.stringify(q))})">${ico(icon, 14)}<span>${label}</span></button>`).join('');
+  renderOcTools();
   const box = document.getElementById('ocMessages'); box.scrollTop = box.scrollHeight;
 }
+const OC_ICONS = {
+  shirt: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+  ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="M19 3v4M17 5h4"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+};
+const ico = (name, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OC_ICONS[name] || ''}</svg>`;
+const STUDIO_TOOLS = [['wardrobe', 'shirt', 'Phối đồ', 'từ đồ của bạn'], ['body', 'ruler', 'Size theo ảnh', 'chụp toàn thân'], ['tryon', 'sparkle', 'Thử đồ ảo', 'mặc thử bằng AI']];
+function renderOcTools() {
+  const items = [
+    ...STUDIO_TOOLS.map(([mode, icon, title, sub]) => [icon, title, sub, `openStudio('${mode}', FOCUS_PRODUCT)`]),
+    ['search', 'Tìm theo ảnh', 'gửi ảnh mẫu bạn thích', "pickImage('search')"],
+    ...(currentUser() ? [['alert', 'Báo lỗi bằng ảnh', 'tạo phiếu hỗ trợ', 'sendStoreVisionDemo()']] : []),
+    ['image', 'Gửi ảnh khác', 'từ máy của bạn', 'pickImage()'],
+  ];
+  document.getElementById('ocTools').innerHTML = items.map(([icon, title, sub, fn]) =>
+    `<button role="menuitem" onclick="closeOcTools();${fn}"><span class="oc-ico">${ico(icon, 17)}</span><span><b>${title}</b><small>${sub}</small></span></button>`).join('');
+}
+function toggleOcTools(e) {
+  e && e.stopPropagation();
+  const m = document.getElementById('ocTools');
+  m.hidden ? (m.hidden = false) : closeOcTools();
+  document.getElementById('ocToolsBtn').setAttribute('aria-expanded', String(!m.hidden));
+}
+function closeOcTools() {
+  document.getElementById('ocTools').hidden = true;
+  document.getElementById('ocToolsBtn').setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => { if (!e.target.closest('#ocTools, #ocToolsBtn')) closeOcTools(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOcTools(); });
 let sending = false;
 const STEP_LABEL = {
   'guardrail:input': 'Đang đọc tin nhắn…', classify_intent: 'Đang tìm hiểu ý bạn…', 'vision:analyze_image': 'Đang xem ảnh…',
@@ -1634,6 +2477,7 @@ const STEP_LABEL = {
   'tool:check_inventory': 'Đang kiểm tra tồn kho…', 'tool:get_order_status': 'Đang tra đơn hàng…',
   'tool:recommend_size': 'Đang chọn size phù hợp…', 'llm:generate': 'Đang soạn câu trả lời…',
   'stylist:pick_outfit': 'Stylist đang phối đồ cho bạn…',
+  'vision:wardrobe': 'Stylist đang xem món đồ của bạn…', 'pose:body_metrics': 'Đang tính size theo số đo…', 'vision:body_shape': 'Đang xem dáng người để chọn size…',
   'agent:tool_loop': 'Đang suy nghĩ…', 'context:resolve': 'Đang xem lại câu trước…', 'cart:summarize': 'Đang tính giỏ hàng…',
   'access:check': 'Đang kiểm tra tài khoản…', 'guardrail:output': 'Đang kiểm tra lại câu trả lời…',
 };
@@ -1683,14 +2527,16 @@ async function sendStoreChat(presetText, imageInfo = null) {
   const id = identity();
   const sess = sessions()[id.sessionId] || { messages: [] };
   Object.assign(sess, { type: id.type, label: id.label, customer: id.customer });
-  sess.messages.push({ role: 'visitor', text, image_name: imageInfo ? imageInfo.name : null, image_url: imageInfo ? imageInfo.image_url : null, at: Date.now() });
+  const keepImg = imageInfo && !imageInfo.private;  // ảnh toàn thân: chỉ gửi cho AI một lần, không lưu lại
+  sess.messages.push({ role: 'visitor', text, image_name: imageInfo ? imageInfo.name : null, image_url: keepImg ? imageInfo.image_url : null, at: Date.now() });
   saveSession(id.sessionId, sess);
   renderChat();
   const box = document.getElementById('ocMessages');
   box.insertAdjacentHTML('beforeend', '<div class="oc-bubble-agent oc-typing" id="ocPending">Đang trả lời…</div>');
   box.scrollTop = box.scrollHeight;
   sending = true;
-  const payload = JSON.stringify({ message: text, session_id: id.sessionId, image_info: imageInfo, customer: id.customer, page: pageContext() });
+  const sendInfo = imageInfo ? Object.fromEntries(Object.entries(imageInfo).filter(([k]) => k !== 'private')) : null;
+  const payload = JSON.stringify({ message: text, session_id: id.sessionId, image_info: sendInfo, customer: id.customer, page: pageContext() });
   let j;
   try {
     j = await streamStoreChat(payload);
@@ -1799,10 +2645,359 @@ setInterval(storePoll, 3500);
 storePoll();
 
 renderProducts(PRODUCTS);
+document.getElementById('pillAll').textContent = `Tất cả (${PRODUCTS.length})`;
 updateCartUI();
 renderAccount();
 renderChat();
 
+
+// ============ PHÒNG THỬ ĐỒ AI ============
+// 3 chế độ dùng chung một camera có hướng dẫn:
+//  wardrobe: chụp món đồ trong tủ -> AI phối thêm đồ của shop (gửi vào chat, intent wardrobe_outfit)
+//  body:     ảnh toàn thân + chiều cao/cân nặng -> size (ảnh chỉ chỉnh ±1 size, KHÔNG lưu)
+//  tryon:    ảnh toàn thân + sản phẩm -> ảnh thử đồ do AI tạo (/api/tryon), không có khóa thì so sánh cạnh nhau
+const STUDIO_TEXT = {
+  wardrobe: ['Phối với đồ của tôi', 'Chụp một món bạn đang có (áo, quần, váy…), stylist AI chọn đồ của shop phối cùng.'],
+  body: ['Gợi ý size theo ảnh', 'Size tính theo chiều cao, cân nặng; ảnh toàn thân giúp chỉnh theo dáng vai và vóc người.'],
+  tryon: ['Thử đồ ảo', 'Chụp ảnh toàn thân, AI tạo ảnh bạn mặc sản phẩm đã chọn.'],
+};
+const ST = { part: 'full', mode: '', pid: null, stream: null, facing: 'user', pose: null, poseFailed: false, timer: null, okSince: 0,
+             count: 0, auto: true, shot: null, h: '', w: '' };
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+let TRYON_INFO = null;
+
+function openStudio(mode, pid) {
+  ST.mode = mode; ST.pid = pid || (mode === 'tryon' ? FOCUS_PRODUCT : null); ST.shot = null;
+  ST.facing = mode === 'wardrobe' ? 'environment' : 'user';
+  document.getElementById('studioTitle').textContent = STUDIO_TEXT[mode][0];
+  document.getElementById('studioSub').textContent = STUDIO_TEXT[mode][1];
+  document.getElementById('studio').classList.add('open');
+  if (mode === 'wardrobe') startCamera(); else studioIntro();
+}
+function closeStudio() {
+  stopCamera(); ST.shot = null;
+  document.getElementById('studio').classList.remove('open');
+  document.getElementById('studioBody').innerHTML = '';
+}
+const studioBody = html => { document.getElementById('studioBody').innerHTML = html; };
+
+// Bước 1 (size / thử đồ): đồng ý dùng ảnh + nhập số đo hoặc chọn sản phẩm
+async function studioIntro() {
+  const p = PRODUCTS.find(x => x.id === ST.pid);
+  let top = '';
+  if (ST.mode === 'body') {
+    const saved = JSON.parse(localStorage.getItem('noriva_body_hw') || '{}');
+    ST.h = ST.h || saved.h || ''; ST.w = ST.w || saved.w || '';
+    const opts = PRODUCTS.filter(x => !isFreeSize(x)).map(x => `<option value="${x.id}" ${x.id === ST.pid ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    top = `<div class="st-row"><label>Chiều cao (cm)<input id="stH" type="number" inputmode="numeric" min="140" max="200" placeholder="165" value="${esc(ST.h)}"></label>
+      <label>Cân nặng (kg)<input id="stW" type="number" inputmode="numeric" min="35" max="130" placeholder="55" value="${esc(ST.w)}"></label></div>
+      <label class="st-full" style="margin-top:10px">Sản phẩm cần chọn size<select id="stBP"><option value="">Chưa chọn (tư vấn chung)</option>${opts}</select></label>
+      <div class="st-note">⚡ Dáng người được đo ngay trên máy bạn trong 1-2 giây. Ảnh <b>không gửi lên máy chủ</b>.</div>`;
+  } else {
+    if (!TRYON_INFO) { try { TRYON_INFO = await (await fetch('/api/tryon/status')).json(); } catch (e) { TRYON_INFO = { ai: false }; } }
+    const opts = PRODUCTS.filter(x => !isFreeSize(x) || /Mũ|Kính/.test(x.name))
+      .map(x => `<option value="${x.id}" ${x.id === ST.pid ? 'selected' : ''}>${esc(x.name)} · ${fmtVnd(x.price)}</option>`).join('');
+    ST.part = partFor(p || PRODUCTS.find(x => x.id === (ST.pid = ST.pid || 'p1')));
+    top = `<label class="st-full">Sản phẩm muốn thử<select id="stP" onchange="ST.pid=this.value;ST.part=partFor(PRODUCTS.find(x=>x.id===this.value));renderParts()">${opts}</select></label>
+      <div class="st-lbl">Bạn muốn thử phần nào?</div><div class="st-parts" id="stParts"></div>
+      <div class="st-note">${TRYON_INFO.ai ? `Ảnh do AI tạo (mỗi ngày tối đa ${TRYON_INFO.per_day} lượt), mất khoảng 1-3 phút.`
+        : 'Chế độ minh họa: hiện ảnh của bạn cạnh sản phẩm để so sánh (chưa bật model tạo ảnh).'}</div>`;
+  }
+  studioBody(`${top}
+    <ul class="st-tips" id="stTips">${tipsHtml()}</ul>
+    <label class="st-consent"><input type="checkbox" id="stOk"><span>${ST.mode === 'body'
+      ? 'Tôi đồng ý dùng camera để đo dáng người. Ảnh xử lý trên máy tôi; chỉ khi máy không đo được, ảnh mới được gửi <b>một lần</b> cho AI và không lưu lại.'
+      : 'Tôi đồng ý cho NORIVA dùng ảnh này <b>một lần</b> để tạo ảnh thử đồ. Ảnh không được lưu lại.'}</span></label>
+    <div class="st-err" id="stErr"></div>
+    <div class="st-actions"><button class="st-btn ghost" onclick="closeStudio()">Để sau</button><button class="st-btn" onclick="studioNext()">Mở camera</button></div>`);
+  if (ST.mode === 'tryon') renderParts();
+}
+// Phần cơ thể cần chụp: áo/áo khoác -> nửa trên, quần/chân váy -> nửa dưới, đầm/phụ kiện -> toàn thân
+const PARTS = { top: ['👕', 'Áo', 'nửa trên'], bottom: ['👖', 'Quần / váy', 'nửa dưới'], full: ['🧍', 'Toàn thân', 'đầu tới chân'] };
+function partFor(p) {
+  if (!p) return 'full';
+  if (/Chân Váy|Quần|Short/i.test(p.name) || p.category === 'Quần') return 'bottom';
+  if (/^Đầm/i.test(p.name) || isFreeSize(p)) return 'full';
+  return 'top';
+}
+function renderParts() {
+  const el = document.getElementById('stParts');
+  if (el) el.innerHTML = Object.entries(PARTS).map(([k, [ic, name, sub]]) =>
+    `<button type="button" class="st-part ${ST.part === k ? 'on' : ''}" onclick="ST.part='${k}';renderParts()"><span>${ic}</span><b>${name}</b><small>${sub}</small></button>`).join('');
+  const t = document.getElementById('stTips'); if (t) t.innerHTML = tipsHtml();
+}
+function tipsHtml() {
+  const part = ST.mode === 'tryon' ? ST.part : 'full';
+  const first = { top: 'Đứng cách máy khoảng 1-1,5 mét, thấy từ đầu tới thắt lưng',
+                  bottom: 'Chĩa camera từ thắt lưng xuống, thấy đủ hai bàn chân',
+                  full: 'Đứng cách máy 2-3 mét, thấy đủ từ đầu tới chân' }[part];
+  return `<li>${first}</li><li>Đứng thẳng, hai tay thả lỏng, nền gọn và đủ sáng</li><li>Nên mặc đồ ôm vừa người để AI nhìn đúng dáng</li>`;
+}
+function studioNext() {
+  const err = m => { document.getElementById('stErr').textContent = m; };
+  if (ST.mode === 'body') {
+    ST.h = document.getElementById('stH').value.trim(); ST.w = document.getElementById('stW').value.trim();
+    if (!(+ST.h >= 140 && +ST.h <= 200 && +ST.w >= 35 && +ST.w <= 130)) return err('Bạn nhập chiều cao 140-200 cm và cân nặng 35-130 kg nhé. Ảnh không đo được hai số này.');
+    ST.pid = document.getElementById('stBP').value || null;
+    localStorage.setItem('noriva_body_hw', JSON.stringify({ h: ST.h, w: ST.w }));  // chỉ lưu 2 con số trên máy khách, lần sau khỏi nhập
+  } else ST.pid = document.getElementById('stP').value;
+  if (!document.getElementById('stOk').checked) return err('Bạn cần đồng ý cho phép dùng ảnh để tiếp tục.');
+  startCamera();
+}
+
+// Bước 2: camera + khung hướng dẫn + kiểm tra tư thế (MediaPipe Pose chạy ngay trên trình duyệt)
+function silhouette() {
+  if (ST.mode === 'wardrobe')
+    return `<svg viewBox="0 0 300 400" class="st-guide"><rect x="40" y="50" width="220" height="300" rx="22" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 9"/></svg>`;
+  const part = ST.mode === 'tryon' ? ST.part : 'full';
+  const shape = {
+    top: '<circle cx="150" cy="92" r="44"/><path d="M150 136v14M70 176q80-30 160 0l34 210M70 176l-34 210M96 220v170M204 220v170"/>',
+    bottom: '<path d="M88 30h124l10 60-8 300h-46l-18-250-18 250h-46l-8-300z"/>',
+    full: '<circle cx="150" cy="58" r="26"/><path d="M150 84v10M104 102q46-14 92 0l22 104-18 4-14-70v94l10 140h-24l-18-118-18 118h-24l10-140v-94l-14 70-18-4z"/>',
+  }[part];
+  const tag = { top: 'Khung nửa trên', bottom: 'Khung nửa dưới', full: 'Khung toàn thân' }[part];
+  return `<svg viewBox="0 0 300 400" class="st-guide"><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round">${shape}</g></svg>
+    <span class="st-part-tag">${tag}</span>`;
+}
+async function startCamera() {
+  studioBody(`<div class="st-stage" id="stStage">
+      <video id="stVideo" playsinline muted autoplay class="${ST.facing === 'user' ? 'mirror' : ''}"></video>
+      ${silhouette()}
+      <div class="st-hint" id="stHint">Đang mở camera…</div>
+      <div class="st-count" id="stCount"></div>
+    </div>
+    <div class="st-actions cam">
+      <button class="st-btn ghost" onclick="document.getElementById('studioFile').click()">⬆ Tải ảnh lên</button>
+      <button class="st-btn ghost" onclick="flipCamera()" title="Đổi camera trước/sau">⟲ Đổi camera</button>
+      ${ST.mode !== 'wardrobe' ? `<label class="st-auto"><input type="checkbox" id="stAuto" ${ST.auto ? 'checked' : ''} onchange="ST.auto=this.checked"> Tự chụp</label>` : ''}
+      <button class="st-shutter" onclick="countdown()" aria-label="Chụp"></button>
+    </div>`);
+  stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camFail('Trình duyệt không mở được camera ở trang này (cần HTTPS). Bạn bấm "Tải ảnh lên" nhé.');
+  try {
+    ST.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: ST.facing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+  } catch (e) { return camFail('Chưa được phép dùng camera. Bạn cho phép camera trên trình duyệt, hoặc bấm "Tải ảnh lên".'); }
+  const v = document.getElementById('stVideo');
+  if (!v) return stopCamera();
+  v.srcObject = ST.stream; await v.play().catch(() => {});
+  hint(ST.mode === 'wardrobe' ? 'Đặt món đồ vào giữa khung, trải phẳng, đủ sáng rồi bấm chụp' : 'Đứng vào khung, thấy đủ từ đầu tới chân');
+  ST.okSince = 0; ST.count = 0;
+  ST.timer = setInterval(checkFrame, 300);
+  if (ST.mode !== 'wardrobe') loadPose();
+}
+function camFail(msg) {
+  hint(msg, 'warn');
+  const s = document.querySelector('.st-shutter'); if (s) s.disabled = true;
+}
+function stopCamera() {
+  clearInterval(ST.timer); ST.timer = null; ST.count = 0;
+  if (ST.stream) { ST.stream.getTracks().forEach(t => t.stop()); ST.stream = null; }
+}
+function flipCamera() { ST.facing = ST.facing === 'user' ? 'environment' : 'user'; startCamera(); }
+function hint(t, cls) { const el = document.getElementById('stHint'); if (el) { el.textContent = t; el.className = 'st-hint ' + (cls || ''); } }
+async function loadPose() {
+  if (ST.pose || ST.poseFailed) return;
+  try {
+    const mp = await import(MP_URL + '/vision_bundle.mjs');
+    const files = await mp.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
+    ST.mp = mp; ST.mpFiles = files;
+    ST.pose = await mp.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MP_MODEL }, runningMode: 'VIDEO', numPoses: 2 });
+  } catch (e) { ST.poseFailed = true; }
+}
+// Bộ đo riêng cho ảnh tĩnh (chế độ IMAGE, bản full chính xác hơn bản lite): không bám theo khung hình trước,
+// nên mỗi ảnh đo độc lập và cho cùng một kết quả.
+async function loadPoseStill() {
+  if (ST.poseStill) return ST.poseStill;
+  await loadPose(); if (!ST.mp) return null;
+  for (const model of [MP_MODEL.replaceAll('lite', 'full'), MP_MODEL]) {
+    try { return ST.poseStill = await ST.mp.PoseLandmarker.createFromOptions(ST.mpFiles, { baseOptions: { modelAssetPath: model }, runningMode: 'IMAGE', numPoses: 2 }); }
+    catch (e) { /* thử bản lite */ }
+  }
+  return null;
+}
+// Độ sáng trung bình của khung hình (0-255)
+function brightness(v) {
+  const c = brightness.c || (brightness.c = document.createElement('canvas')); c.width = 32; c.height = 32;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 32, 32);
+  const d = x.getImageData(0, 0, 32, 32).data; let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114;
+  return s / 1024;
+}
+function checkFrame() {
+  const v = document.getElementById('stVideo');
+  if (!v || !v.videoWidth || ST.count) return;
+  const b = brightness(v);
+  if (b < 55) { ST.okSince = 0; return hint('Hơi tối, bạn bật đèn hoặc đứng gần cửa sổ nhé', 'warn'); }
+  if (b > 235) { ST.okSince = 0; return hint('Quá chói, bạn tránh đứng ngược sáng nhé', 'warn'); }
+  if (ST.mode === 'wardrobe') return hint('Đủ sáng rồi, bấm nút tròn để chụp', 'ok');
+  if (!ST.pose) return hint(ST.poseFailed ? 'Căn người vào khung rồi bấm nút tròn để chụp' : 'Đang tải bộ nhận dạng tư thế…');
+  let r; try { r = ST.pose.detectForVideo(v, performance.now()); } catch (e) { return; }
+  const people = (r && r.landmarks) || [];
+  const fail = m => { ST.okSince = 0; hint(m, 'warn'); };
+  if (!people.length) return fail('Chưa thấy người trong khung');
+  if (people.length > 1) return fail('Trong khung đang có nhiều người, chỉ để một người thôi nhé');
+  const L = people[0], vis = i => (L[i].visibility ?? 1) > .5;
+  const part = ST.mode === 'tryon' ? ST.part : 'full';
+  const top = Math.min(L[0].y, L[2].y, L[5].y), feet = Math.max(L[27].y, L[28].y, L[31].y, L[32].y);
+  const hip = (L[23].y + L[24].y) / 2;
+  const cx = part === 'bottom' ? (L[23].x + L[24].x + L[27].x + L[28].x) / 4 : (L[11].x + L[12].x + L[23].x + L[24].x) / 4;
+  if (part !== 'bottom' && (!vis(0) || top < .02)) return fail('Lùi lại hoặc hạ máy xuống một chút để thấy cả đầu');
+  if (part === 'top') {
+    if (!(vis(23) && vis(24)) || hip > .97) return fail('Lùi lại một chút để thấy tới thắt lưng');
+    if (hip - top < .4) return fail('Bạn bước lại gần máy hơn một chút');
+  } else {
+    if (!(vis(27) && vis(28)) || feet > .99) return fail(part === 'bottom' ? 'Hạ máy xuống hoặc lùi lại để thấy cả hai bàn chân' : 'Lùi ra xa thêm để thấy cả hai bàn chân');
+    if (part === 'bottom' && (!(vis(23) && vis(24)) || hip < .02)) return fail('Nâng máy lên một chút để thấy thắt lưng');
+    if (part === 'bottom' ? feet - hip < .5 : feet - top < .55) return fail('Bạn bước lại gần máy hơn một chút');
+  }
+  if (cx < .3 || cx > .7) return fail('Bước sang ' + ((ST.facing === 'user' ? cx > .5 : cx < .5) ? 'trái' : 'phải') + ' để đứng giữa khung');
+  if (part !== 'bottom' && Math.abs(L[11].y - L[12].y) > .06) return fail('Đứng thẳng, hai vai ngang nhau');
+  if (part !== 'bottom' && (L[15].y < L[11].y || L[16].y < L[12].y)) return fail('Thả lỏng hai tay xuống nhé');
+  if (!ST.okSince) ST.okSince = Date.now();
+  hint(ST.auto ? 'Tốt lắm, giữ nguyên tư thế…' : 'Tư thế chuẩn rồi, bấm nút tròn để chụp', 'ok');
+  if (ST.auto && Date.now() - ST.okSince > 900) countdown();
+}
+function countdown() {
+  if (ST.count || !ST.stream) return;
+  let n = ST.mode === 'wardrobe' ? 0 : 3;
+  const el = document.getElementById('stCount');
+  ST.count = 1;
+  const tick = () => {
+    if (!document.getElementById('stVideo')) { ST.count = 0; return; }
+    if (n === 0) { el.textContent = ''; ST.count = 0; return snap(); }
+    el.textContent = n--; setTimeout(tick, 800);
+  };
+  tick();
+}
+// Ảnh gửi đi: cạnh dài tối đa 1024 (thử đồ) / 640 (size, tủ đồ), jpeg nén
+function frameToDataUrl(src, w, h) {
+  const max = ST.mode === 'tryon' ? 1024 : 640, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .85);
+}
+function snap() {
+  const v = document.getElementById('stVideo');
+  if (!v || !v.videoWidth) return;
+  ST.shot = frameToDataUrl(v, v.videoWidth, v.videoHeight);
+  stopCamera(); afterShot();
+}
+async function afterShot() {
+  if (ST.mode !== 'body') return review();
+  studioBody(`<div class="st-wait"><div class="st-spin"></div><div>Đang đo dáng người trên máy bạn…</div></div>`);
+  await measureBody();
+  review();
+}
+// Đo dáng từ ảnh bằng MediaPipe Pose (chạy trên trình duyệt): tỉ lệ vai / chiều cao, vai / hông.
+// Chiều cao người trong ảnh ước lượng từ mũi tới gót chân (mũi ở khoảng 93,5% chiều cao cơ thể).
+async function measureBody() {
+  ST.metrics = null; ST.measure = null;
+  const pose = await loadPoseStill();
+  if (!pose) return;  // không tải được bộ đo: gửi ảnh cho AI như cũ
+  const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = ST.shot; });
+  if (!img) return;
+  let r; try { r = pose.detect(img); } catch (e) { return; }
+  const people = (r && r.landmarks) || [];
+  if (people.length !== 1) return ST.measure = { err: people.length ? 'Trong ảnh có nhiều người, chỉ để một người thôi nhé.' : 'Chưa thấy người trong ảnh.' };
+  const L = people[0], W = img.naturalWidth, H = img.naturalHeight;
+  const P = i => ({ x: L[i].x * W, y: L[i].y * H }), d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), vis = i => (L[i].visibility ?? 1) > .5;
+  if (![0, 11, 12, 23, 24, 27, 28].every(vis)) return ST.measure = { err: 'Ảnh chưa thấy rõ đủ vai, hông và hai cổ chân. Bạn lùi ra xa thêm chút nhé.' };
+  // Giơ tay (chạm mũ, vuốt tóc) làm vai co lại -> đo sai: yêu cầu thả tay xuôi
+  if ([15, 16].some(i => vis(i) && P(i).y < (P(11).y + P(23).y) / 2)) return ST.measure = { err: 'Bạn thả hai tay xuôi tự nhiên rồi chụp lại nhé, giơ tay làm vai co lại nên đo không chuẩn.' };
+  const floor = Math.max(...[27, 28, 29, 30, 31, 32].map(i => P(i).y)), stature = (floor - P(0).y) / .935;
+  const sw = d(P(11), P(12)), hw = d(P(23), P(24)), ratio = sw / stature;
+  if (ratio < .13) return ST.measure = { err: 'Bạn đứng quay thẳng người vào camera giúp mình nhé.' };
+  ST.metrics = { shoulder_ratio: +ratio.toFixed(3), shoulder_hip: +(sw / hw).toFixed(3) };
+  ST.measure = { P, W, H, top: floor - stature, floor, cm: Math.round(ratio * ST.h) };
+}
+// Ảnh xem lại có vẽ đường đo: vai, hông, chiều cao
+function measureOverlay() {
+  const m = ST.measure; if (!m || !m.P) return '';
+  const { P, W, H } = m, s11 = P(11), s12 = P(12), h23 = P(23), h24 = P(24), x = Math.max(s11.x, s12.x, h23.x, h24.x) + W * .06;
+  const fs = Math.round(H * .028), sw = Math.max(2, Math.round(H * .005));
+  const line = (a, b, c) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>
+    <circle cx="${a.x}" cy="${a.y}" r="${sw * 2}" fill="${c}"/><circle cx="${b.x}" cy="${b.y}" r="${sw * 2}" fill="${c}"/>`;
+  const label = (px, py, t, c) => `<g><rect x="${px}" y="${py - fs * 1.1}" width="${t.length * fs * .58 + fs}" height="${fs * 1.6}" rx="${fs * .8}" fill="rgba(15,23,42,.72)"/>
+    <text x="${px + fs * .5}" y="${py + fs * .1}" font-size="${fs}" font-weight="700" fill="${c}" font-family="Be Vietnam Pro,system-ui">${t}</text></g>`;
+  const mx = Math.min(x, W - fs * 8);
+  return `<svg class="st-measure" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <line x1="${W * .08}" y1="${m.top}" x2="${W * .08}" y2="${m.floor}" stroke="#a5b4fc" stroke-width="${sw}" stroke-dasharray="${sw * 3} ${sw * 2}"/>
+    ${label(W * .08 + fs * .4, (m.top + m.floor) / 2, `${ST.h} cm`, '#c7d2fe')}
+    ${line(s11, s12, '#38bdf8')}${label(mx, (s11.y + s12.y) / 2, `Vai ~${m.cm} cm`, '#7dd3fc')}
+    ${line(h23, h24, '#f472b6')}${label(mx, (h23.y + h24.y) / 2, 'Hông', '#f9a8d4')}</svg>`;
+}
+function studioUpload(inp) {
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = e => { const img = new Image(); img.onload = () => { ST.shot = frameToDataUrl(img, img.width, img.height); stopCamera(); afterShot(); }; img.src = e.target.result; };
+  r.readAsDataURL(f);
+}
+// Bước 3: xem lại ảnh -> chụp lại / dùng ảnh
+function review() {
+  const body = ST.mode === 'body', m = ST.measure, bad = body && m && m.err;
+  const note = ST.mode === 'wardrobe' ? 'Món đồ có rõ và đủ sáng không?'
+    : !body ? `Ảnh có thấy rõ ${PARTS[ST.part][2]}, đủ sáng không?`
+    : bad ? `<span class="st-bad">⚠ ${esc(m.err)}</span>`
+    : ST.metrics ? '✓ Đã đo xong trên máy bạn. Đường xanh là vai, đường hồng là hông.'
+    : 'Máy chưa đo được dáng người, ảnh sẽ gửi một lần cho AI xem (không lưu).';
+  studioBody(`<div class="st-stage shot"><img src="${ST.shot}" alt="Ảnh vừa chụp">${body ? measureOverlay() : ''}</div>
+    <div class="st-note">${note}</div>
+    <div class="st-actions"><button class="st-btn ghost" onclick="startCamera()">↺ Chụp lại</button>${bad ? '' : `<button class="st-btn" onclick="useShot()">${body ? 'Xem size gợi ý' : 'Dùng ảnh này'}</button>`}</div>`);
+}
+async function useShot() {
+  const img = ST.shot;
+  if (ST.mode === 'wardrobe') {
+    const cap = document.getElementById('ocInput').value.trim(); document.getElementById('ocInput').value = '';
+    closeStudio(); toggleWidget(true);
+    return sendStoreChat(cap || 'Phối giúp mình với món đồ trong ảnh', { name: 'do_trong_tu.jpg', image_url: img, mode: 'wardrobe' });
+  }
+  if (ST.mode === 'body') {
+    const pid = ST.pid, text = `Gợi ý size theo ảnh toàn thân: cao ${ST.h}cm, nặng ${ST.w}kg`, metrics = ST.metrics;
+    closeStudio(); toggleWidget(true);
+    return sendStoreChat(text, metrics
+      ? { name: 'Số đo dáng người (ảnh không gửi đi)', mode: 'body_size', body_metrics: metrics, product_id: pid || undefined, private: true }
+      : { name: 'Ảnh toàn thân (không lưu)', image_url: img, mode: 'body_size', product_id: pid || undefined, private: true });
+  }
+  const p = PRODUCTS.find(x => x.id === ST.pid);
+  const sid = identity().sessionId, t0 = Date.now();
+  studioBody(`<div class="st-wait"><div class="st-spin"></div><div>Đang tạo ảnh thử <b>${esc(p.name)}</b> (${PARTS[ST.part][1].toLowerCase()})…</div>
+    <div class="st-note">Thường mất 1-3 phút. Bạn cứ để cửa sổ này mở nhé. <span id="stElapsed"></span></div></div>`);
+  let j;
+  try {
+    const r = await fetch('/api/tryon', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sid, product_id: p.id, image: img, part: ST.part, consent: true }) });
+    j = await r.json();
+    if (!r.ok) throw new Error(j.detail || 'error');
+    const remaining = j.remaining;
+    while (j.mode === 'pending') {  // ảnh tạo chạy nền ở server: hỏi lại mỗi 4 giây, tối đa 6 phút
+      if (!document.getElementById('studio').classList.contains('open')) return;
+      if (Date.now() - t0 > 360000) { j = { mode: 'preview', note: 'Tạo ảnh lâu quá, đang hiển thị chế độ so sánh. Bạn thử lại sau nhé.' }; break; }
+      await new Promise(res => setTimeout(res, 4000));
+      const el = document.getElementById('stElapsed'); if (el) el.textContent = `Đã ${Math.round((Date.now() - t0) / 1000)} giây.`;
+      const q = await fetch(`/api/tryon/${encodeURIComponent(j.job_id)}?session_id=${encodeURIComponent(sid)}`);
+      const jj = await q.json();
+      if (!q.ok) throw new Error(jj.detail || 'error');
+      j = jj.mode === 'pending' ? j : { ...jj, remaining };
+    }
+  } catch (e) { j = { mode: 'preview', note: 'Chưa kết nối được máy chủ, đang hiển thị chế độ so sánh.' }; }
+  if (!document.getElementById('studio').classList.contains('open')) return;
+  const prodImg = `<img src="${p.img}" alt="${esc(p.name)}" onerror="imgFallback(this)">`;
+  studioBody(`${j.mode === 'ai'
+      ? `<div class="st-result"><img src="${esc(j.image)}" alt="Ảnh thử đồ do AI tạo"><span class="st-tag">Ảnh do AI tạo · minh họa</span></div>`
+      : `<div class="st-compare"><figure><img src="${img}" alt="Ảnh của bạn"><figcaption>Bạn</figcaption></figure><figure>${prodImg}<figcaption>${esc(p.name)}</figcaption></figure></div>`}
+    <div class="st-note">${esc(j.note || '')}${j.remaining !== undefined ? ` Còn ${j.remaining} lượt hôm nay.` : ''}</div>
+    <div class="st-actions">
+      <button class="st-btn ghost" onclick="openStudio('tryon','${p.id}')">Thử món khác</button>
+      <button class="st-btn ghost" onclick="openStudio('body','${p.id}')">📏 Chọn size</button>
+      <button class="st-btn" onclick="closeStudio();openProductAdd('${p.id}')">🛒 Thêm vào giỏ</button>
+    </div>`);
+  ST.shot = null;
+}
+// Thêm vào giỏ theo size đang chọn trên thẻ sản phẩm (mặc định M)
+function openProductAdd(pid) { addToCart(pid); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('studio').classList.contains('open')) closeStudio(); });
 </script>
 </body>
 </html>

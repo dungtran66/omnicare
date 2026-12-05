@@ -17,7 +17,8 @@
       "Đen",
       "Xanh Nhạt"
     ],
-    "gender": "unisex"
+    "gender": "unisex",
+    "img": "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&h=800&fit=crop&q=80"
   },
   {
     "id": "p2",
@@ -149,5 +150,719 @@
     ],
     "gender": "unisex",
     "accessory": true
+  },
+  {
+    "id": "p9",
+    "name": "Áo Thun Supima Cotton Cổ Tròn",
+    "category": "Áo Thun",
+    "price": 293000,
+    "old_price": null,
+    "sizes": {
+      "S": 14,
+      "M": 8,
+      "L": 16,
+      "XL": 20
+    },
+    "colors": [
+      "Đen",
+      "Trắng",
+      "Xám"
+    ],
+    "gender": "nam"
+  },
+  {
+    "id": "p10",
+    "name": "Quần Jeans Slim Fit Vải Selvedge",
+    "category": "Quần",
+    "price": 980000,
+    "old_price": 1176000,
+    "sizes": {
+      "S": 5,
+      "M": 6,
+      "L": 21,
+      "XL": 3
+    },
+    "colors": [
+      "Xanh Đậm",
+      "Đen"
+    ],
+    "gender": "nam",
+    "img": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p11",
+    "name": "Áo Khoác Bomber Vải Nhẹ Chống Gió",
+    "category": "Áo Khoác",
+    "price": 882000,
+    "old_price": null,
+    "sizes": {
+      "S": 15,
+      "M": 22,
+      "L": 5,
+      "XL": 16
+    },
+    "colors": [
+      "Nâu Đất",
+      "Đen",
+      "Xanh Rêu"
+    ],
+    "gender": "unisex",
+    "img": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p12",
+    "name": "Áo Khoác Denim Wash Cổ Điển",
+    "category": "Áo Khoác",
+    "price": 980000,
+    "old_price": 1176000,
+    "sizes": {
+      "S": 10,
+      "M": 5,
+      "L": 6,
+      "XL": 13
+    },
+    "colors": [
+      "Xanh Denim"
+    ],
+    "gender": "nam",
+    "img": "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p13",
+    "name": "Áo Hoodie Nỉ Bông Dày Dặn",
+    "category": "Áo Nỉ",
+    "price": 686000,
+    "old_price": null,
+    "sizes": {
+      "S": 17,
+      "M": 6,
+      "L": 11,
+      "XL": 2
+    },
+    "colors": [
+      "Xám Tro",
+      "Đen",
+      "Kem"
+    ],
+    "gender": "unisex",
+    "img": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p14",
+    "name": "Áo Sweatshirt Cổ Tròn Basic",
+    "category": "Áo Nỉ",
+    "price": 489000,
+    "old_price": 588000,
+    "sizes": {
+      "S": 21,
+      "M": 17,
+      "L": 5,
+      "XL": 18
+    },
+    "colors": [
+      "Trắng",
+      "Xám",
+      "Xanh Navy"
+    ],
+    "gender": "unisex",
+    "img": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p15",
+    "name": "Quần Jogger Vải Mềm Dáng Suông",
+    "category": "Quần",
+    "price": 588000,
+    "old_price": null,
+    "sizes": {
+      "S": 7,
+      "M": 11,
+      "L": 22,
+      "XL": 1
+    },
+    "colors": [
+      "Hồng Phấn",
+      "Be",
+      "Đen"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p16",
+    "name": "Đầm Maxi Lụa Xếp Tầng",
+    "category": "Đầm & Váy",
+    "price": 1176000,
+    "old_price": 1372000,
+    "sizes": {
+      "S": 22,
+      "M": 22,
+      "L": 16,
+      "XL": 1
+    },
+    "colors": [
+      "Đỏ",
+      "Đen"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p17",
+    "name": "Đầm Xòe Họa Tiết Thắt Eo",
+    "category": "Đầm & Váy",
+    "price": 784000,
+    "old_price": null,
+    "sizes": {
+      "S": 11,
+      "M": 5,
+      "L": 21,
+      "XL": 4
+    },
+    "colors": [
+      "Đỏ Họa Tiết"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p18",
+    "name": "Áo Len Cổ Tròn Extra Fine Merino",
+    "category": "Áo Len",
+    "price": 784000,
+    "old_price": null,
+    "sizes": {
+      "S": 13,
+      "M": 17,
+      "L": 8,
+      "XL": 17
+    },
+    "colors": [
+      "Đỏ Đô",
+      "Xanh Navy",
+      "Kem",
+      "Đen",
+      "Vàng"
+    ],
+    "gender": "unisex",
+    "img": "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p19",
+    "name": "Chân Váy Xếp Ly Dáng Ngắn",
+    "category": "Đầm & Váy",
+    "price": 489000,
+    "old_price": 588000,
+    "sizes": {
+      "S": 7,
+      "M": 22,
+      "L": 13,
+      "XL": 17
+    },
+    "colors": [
+      "Đen",
+      "Xanh Navy"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p20",
+    "name": "Balo Chống Nước Đựng Laptop 15 inch",
+    "category": "Phụ kiện",
+    "price": 784000,
+    "old_price": null,
+    "sizes": {
+      "FreeSize": 36
+    },
+    "colors": [
+      "Xanh Navy",
+      "Đen"
+    ],
+    "gender": "unisex",
+    "accessory": true,
+    "img": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p21",
+    "name": "Mũ Lưỡi Trai Vải Wash",
+    "category": "Phụ kiện",
+    "price": 293000,
+    "old_price": null,
+    "sizes": {
+      "FreeSize": 20
+    },
+    "colors": [
+      "Xám Đậm",
+      "Be"
+    ],
+    "gender": "unisex",
+    "accessory": true,
+    "img": "https://images.unsplash.com/photo-1521369909029-2afed882baee?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p22",
+    "name": "Áo Sơ Mi Denim Chambray Dài Tay",
+    "category": "Sơ Mi",
+    "price": 686000,
+    "old_price": null,
+    "sizes": {
+      "S": 7,
+      "M": 22,
+      "L": 22,
+      "XL": 20
+    },
+    "colors": [
+      "Xanh Nhạt"
+    ],
+    "gender": "nam",
+    "img": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p23",
+    "name": "Áo Blazer Co Giãn Dáng Ôm",
+    "category": "Áo Khoác",
+    "price": 1470000,
+    "old_price": 1764000,
+    "sizes": {
+      "S": 10,
+      "M": 15,
+      "L": 7,
+      "XL": 17
+    },
+    "colors": [
+      "Xanh Navy",
+      "Xám Than"
+    ],
+    "gender": "nam",
+    "img": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p24",
+    "name": "Tất Cotton Họa Tiết Vui Nhộn (3 đôi)",
+    "category": "Phụ kiện",
+    "price": 147000,
+    "old_price": null,
+    "sizes": {
+      "FreeSize": 37
+    },
+    "colors": [
+      "Trắng Đỏ"
+    ],
+    "gender": "unisex",
+    "accessory": true,
+    "img": "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p25",
+    "name": "Quần Short Jeans Rách Gấu",
+    "category": "Quần",
+    "price": 489000,
+    "old_price": null,
+    "sizes": {
+      "S": 6,
+      "M": 22,
+      "L": 5,
+      "XL": 19
+    },
+    "colors": [
+      "Xanh Nhạt"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p26",
+    "name": "Áo Nỉ Oversize Màu Pastel",
+    "category": "Áo Nỉ",
+    "price": 588000,
+    "old_price": 686000,
+    "sizes": {
+      "S": 10,
+      "M": 19,
+      "L": 21,
+      "XL": 13
+    },
+    "colors": [
+      "Cam",
+      "Be",
+      "Xanh Nhạt"
+    ],
+    "gender": "nu",
+    "img": "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p27",
+    "name": "Áo Măng Tô Dạ Dáng Dài Hai Hàng Khuy",
+    "category": "Áo Khoác",
+    "price": 1960000,
+    "old_price": 2352000,
+    "sizes": {
+      "S": 18,
+      "M": 18,
+      "L": 18,
+      "XL": 16
+    },
+    "colors": [
+      "Nâu Lạc Đà",
+      "Đen"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p28",
+    "name": "Áo Parka Lót Lông Cừu Có Mũ",
+    "category": "Áo Khoác",
+    "price": 1568000,
+    "old_price": null,
+    "sizes": {
+      "S": 10,
+      "M": 9,
+      "L": 20,
+      "XL": 15
+    },
+    "colors": [
+      "Xanh Rêu",
+      "Đen"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p29",
+    "name": "Áo Phao Dáng Ngắn Siêu Ấm",
+    "category": "Áo Khoác",
+    "price": 1274000,
+    "old_price": 1470000,
+    "sizes": {
+      "S": 9,
+      "M": 7,
+      "L": 18,
+      "XL": 9
+    },
+    "colors": [
+      "Vàng Mù Tạt",
+      "Đen",
+      "Trắng"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p30",
+    "name": "Áo Khoác Da Biker Cổ Bẻ",
+    "category": "Áo Khoác",
+    "price": 1764000,
+    "old_price": null,
+    "sizes": {
+      "S": 8,
+      "M": 6,
+      "L": 5,
+      "XL": 19
+    },
+    "colors": [
+      "Đen"
+    ],
+    "gender": "nam",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p31",
+    "name": "Áo Khoác Da Lộn Lót Lông Sherpa",
+    "category": "Áo Khoác",
+    "price": 1862000,
+    "old_price": 2156000,
+    "sizes": {
+      "S": 16,
+      "M": 18,
+      "L": 9,
+      "XL": 19
+    },
+    "colors": [
+      "Nâu",
+      "Kem"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1608063615781-e2ef8c73d114?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p32",
+    "name": "Mũ Len Beanie Dệt Kim",
+    "category": "Phụ kiện",
+    "price": 245000,
+    "old_price": null,
+    "sizes": {
+      "FreeSize": 15
+    },
+    "colors": [
+      "Đỏ",
+      "Hồng",
+      "Vàng",
+      "Đen"
+    ],
+    "gender": "unisex",
+    "collection": "Mùa Đông 2026",
+    "accessory": true,
+    "img": "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p33",
+    "name": "Áo Hoodie Nỉ Lót Lông Giữ Nhiệt",
+    "category": "Áo Nỉ",
+    "price": 784000,
+    "old_price": null,
+    "sizes": {
+      "S": 20,
+      "M": 6,
+      "L": 5,
+      "XL": 1
+    },
+    "colors": [
+      "Xám Đậm",
+      "Đen",
+      "Kem"
+    ],
+    "gender": "nam",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1572495641004-28421ae52e52?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p34",
+    "name": "Áo Khoác Dạ Kẻ Caro Dáng Suông",
+    "category": "Áo Khoác",
+    "price": 1470000,
+    "old_price": null,
+    "sizes": {
+      "S": 10,
+      "M": 11,
+      "L": 4,
+      "XL": 14
+    },
+    "colors": [
+      "Xanh Caro"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p35",
+    "name": "Áo Khoác Jeans Lót Lông Sherpa",
+    "category": "Áo Khoác",
+    "price": 1176000,
+    "old_price": 1372000,
+    "sizes": {
+      "S": 14,
+      "M": 18,
+      "L": 10,
+      "XL": 16
+    },
+    "colors": [
+      "Xanh Denim"
+    ],
+    "gender": "nam",
+    "collection": "Mùa Đông 2026",
+    "img": "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p36",
+    "name": "Đầm Trễ Vai Vải Cotton Trắng",
+    "category": "Đầm & Váy",
+    "price": 686000,
+    "old_price": null,
+    "sizes": {
+      "S": 11,
+      "M": 13,
+      "L": 19,
+      "XL": 0
+    },
+    "colors": [
+      "Trắng"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p37",
+    "name": "Đầm Hoa Nhí Vải Voan Bay",
+    "category": "Đầm & Váy",
+    "price": 882000,
+    "old_price": 980000,
+    "sizes": {
+      "S": 6,
+      "M": 18,
+      "L": 12,
+      "XL": 13
+    },
+    "colors": [
+      "Hoa Hồng",
+      "Hoa Xanh"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p38",
+    "name": "Áo Sơ Mi Lụa Cổ Thắt Nơ",
+    "category": "Sơ Mi",
+    "price": 735000,
+    "old_price": null,
+    "sizes": {
+      "S": 6,
+      "M": 12,
+      "L": 14,
+      "XL": 7
+    },
+    "colors": [
+      "Trắng",
+      "Kem"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1583846717393-dc2412c95ed7?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p39",
+    "name": "Chân Váy Bút Chì Cài Khuy",
+    "category": "Đầm & Váy",
+    "price": 588000,
+    "old_price": null,
+    "sizes": {
+      "S": 20,
+      "M": 13,
+      "L": 4,
+      "XL": 2
+    },
+    "colors": [
+      "Xanh Navy",
+      "Đen"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1608234807905-4466023792f5?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p40",
+    "name": "Quần Ống Rộng Kẻ Sọc",
+    "category": "Quần",
+    "price": 686000,
+    "old_price": 784000,
+    "sizes": {
+      "S": 7,
+      "M": 16,
+      "L": 7,
+      "XL": 9
+    },
+    "colors": [
+      "Đen Sọc Trắng"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p41",
+    "name": "Đầm Suông Pastel Dáng Midi",
+    "category": "Đầm & Váy",
+    "price": 784000,
+    "old_price": null,
+    "sizes": {
+      "S": 16,
+      "M": 6,
+      "L": 4,
+      "XL": 0
+    },
+    "colors": [
+      "Xanh Pastel",
+      "Hồng Pastel"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1617922001439-4a2e6562f328?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p42",
+    "name": "Áo Kiểu Trễ Vai Tay Bèo",
+    "category": "Sơ Mi",
+    "price": 539000,
+    "old_price": null,
+    "sizes": {
+      "S": 10,
+      "M": 10,
+      "L": 5,
+      "XL": 15
+    },
+    "colors": [
+      "Trắng"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p43",
+    "name": "Áo Thun Linen Pha Cổ Tròn",
+    "category": "Áo Thun",
+    "price": 392000,
+    "old_price": null,
+    "sizes": {
+      "S": 16,
+      "M": 16,
+      "L": 17,
+      "XL": 2
+    },
+    "colors": [
+      "Trắng",
+      "Be",
+      "Xanh Nhạt"
+    ],
+    "gender": "nam",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p44",
+    "name": "Áo Sơ Mi Thêu Họa Tiết Hoa",
+    "category": "Sơ Mi",
+    "price": 637000,
+    "old_price": 735000,
+    "sizes": {
+      "S": 10,
+      "M": 12,
+      "L": 14,
+      "XL": 2
+    },
+    "colors": [
+      "Trắng Thêu"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600&h=800&fit=crop&q=80"
+  },
+  {
+    "id": "p45",
+    "name": "Áo Blazer Hồng Pastel Dáng Rộng",
+    "category": "Áo Khoác",
+    "price": 1078000,
+    "old_price": null,
+    "sizes": {
+      "S": 13,
+      "M": 14,
+      "L": 4,
+      "XL": 13
+    },
+    "colors": [
+      "Hồng Pastel"
+    ],
+    "gender": "nu",
+    "collection": "Mùa Xuân 2027",
+    "img": "https://images.unsplash.com/photo-1485462537746-965f33f7f6a7?w=600&h=800&fit=crop&q=80"
   }
 ]

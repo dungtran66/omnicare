@@ -18,6 +18,17 @@ services:
         value: "25"
       - key: LLM_PRIMARY_TIMEOUT
         value: "10"
+      # Claude trả lời khách (qua cùng proxy, dùng chung LLM_API_KEY); GPT ở trên giữ camera, thử đồ ảo
+      - key: CHAT_PROVIDER
+        value: anthropic
+      - key: CHAT_MODEL
+        value: claude-opus-5-5
+      - key: ANTHROPIC_BASE_URL
+        value: https://codex.fosta.app
+      - key: LLM_EFFORT
+        value: low
+      - key: VISION_MODEL
+        value: claude-sonnet-5
       - key: MODEL_CALLS_PER_DAY
         value: "40"
       - key: TRACE_DB

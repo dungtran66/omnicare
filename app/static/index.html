@@ -822,6 +822,13 @@
   .chat-header-title { flex:1 1 240px; }
   .header-actions { flex-wrap:wrap; justify-content:flex-end; }
   .chat-item.active .st-pill { background:rgba(255,255,255,.22); color:#fff; }
+  .undo-bar { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 500; display: flex; align-items: center; gap: 16px;
+    padding: 11px 14px 11px 18px; border-radius: 12px; background: #1f2937; color: #f9fafb; font-size: 13.5px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12); animation: undoIn .2s ease; }
+  .undo-bar[hidden] { display: none; }
+  .undo-bar button { border: 0; background: transparent; color: #93c5fd; font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 4px 6px; }
+  .undo-bar button:hover { text-decoration: underline; }
+  @keyframes undoIn { from { opacity: 0; transform: translate(-50%, 8px); } }
 </style>
 </head>
 <body>
@@ -1590,8 +1597,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 // ---- Đăng nhập Admin: kiểm tra phía server (/api/admin/login), token gửi kèm mọi API quản trị ----
 const ADMIN_AUTH_KEY = 'omnicare_admin_auth';
 var ADMIN_SESSION = null;
-try { ADMIN_SESSION = JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY) || 'null'); } catch (e) { ADMIN_SESSION = null; }
-if (ADMIN_SESSION && !ADMIN_SESSION.token) ADMIN_SESSION = null;  // phiên kiểu cũ (chưa có token)
+// Mỗi lần mở / tải lại trang Admin là một phiên mới: bỏ token cũ (báo server hủy luôn) và bắt đăng nhập lại.
+try {
+  const old = JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY) || 'null');
+  localStorage.removeItem(ADMIN_AUTH_KEY);
+  if (old && old.token) fetch('/api/admin/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + old.token }, keepalive: true }).catch(() => {});
+} catch (e) {}
 const _rawFetch = window.fetch.bind(window);
 window.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -2043,20 +2054,63 @@ function dropVisitor(sid, closedAtMs) {
   if (activeVisitor && activeVisitor.id === sid) activeVisitor = null;
   syncPlaceholder();
 }
-async function resolveConversation() {
+// Đóng hội thoại: bấm 1 lần là box biến mất ngay, hiện thanh "Hoàn tác" 5 giây rồi mới xóa thật trên server.
+// (Không dùng confirm(): trình duyệt đã chặn hộp thoại của trang thì confirm() tự trả "không" và nút như bị liệt.)
+const UNDO_MS = 5000;
+let pendingClose = null;  // {v, idx, timer}
+function undoBar(html) {
+  let el = document.getElementById('undoBar');
+  if (!el) { el = document.createElement('div'); el.id = 'undoBar'; el.className = 'undo-bar'; document.body.appendChild(el); }
+  el.innerHTML = html; el.hidden = !html;
+}
+async function commitClose(p) {
+  if (pendingClose === p) pendingClose = null;
+  try {
+    const r = await fetch(`/api/conversations/${encodeURIComponent(p.v.id)}/close`, { method: 'POST' });
+    if (!r.ok) throw new Error(r.status === 401 ? 'phiên đăng nhập đã hết hạn' : 'HTTP ' + r.status);
+    const closedAt = ((await r.json()).closed_at || 0) * 1000;
+    dropVisitor(p.v.id, closedAt);
+    if (!pendingClose) undoBar('');
+  } catch (e) {
+    restoreVisitor(p);
+    undoBar(`<span>⚠ Chưa đóng được hội thoại với <b>${esc(p.v.name)}</b>: ${esc(e.message)}</span><button onclick="undoBar('')">OK</button>`);
+  }
+  renderChatList(document.getElementById('visitorSearch').value); renderConversation();
+}
+function restoreVisitor(p) {
+  if (!VISITORS.some(x => x.id === p.v.id)) VISITORS.splice(Math.min(p.idx, VISITORS.length), 0, p.v);
+  activeVisitor = p.v;
+}
+function undoClose() {
+  const p = pendingClose; if (!p) return;
+  clearTimeout(p.timer); pendingClose = null; undoBar('');
+  restoreVisitor(p);
+  renderChatList(document.getElementById('visitorSearch').value); renderConversation();
+}
+function resolveConversation() {
   const v = activeVisitor;
   if (!v || v.id === 'shop-empty') return;
-  if (!confirm(`Đóng và xóa hội thoại với ${v.name}?
-Khách sẽ được mời đánh giá; nếu nhắn tiếp sẽ bắt đầu hội thoại mới.`)) return;
-  try {
-    const r = await fetch(`/api/conversations/${encodeURIComponent(v.id)}/close`, { method: 'POST' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    var closedAt = ((await r.json()).closed_at || 0) * 1000;
-  } catch (e) { alert('Chưa đóng được hội thoại: ' + e.message); return; }
-  dropVisitor(v.id, closedAt);
-  renderChatList(document.getElementById('visitorSearch').value);
-  renderConversation();
+  if (pendingClose) { clearTimeout(pendingClose.timer); commitClose(pendingClose); }  // đóng ngay cái đang chờ trước đó
+  const idx = VISITORS.findIndex(x => x.id === v.id);
+  if (idx >= 0) VISITORS.splice(idx, 1);
+  activeVisitor = VISITORS.find(x => x.id !== 'shop-empty') || null;
+  const p = { v, idx };
+  p.timer = setTimeout(() => commitClose(p), UNDO_MS);
+  pendingClose = p;
+  undoBar(`<span>Đã đóng hội thoại với <b>${esc(v.name)}</b></span><button onclick="undoClose()">Hoàn tác</button>`);
+  syncPlaceholder();
+  renderChatList(document.getElementById('visitorSearch').value); renderConversation();
 }
+// Rời trang khi đang chờ: đóng luôn (keepalive giữ request khi trang tắt)
+window.addEventListener('pagehide', () => {
+  const p = pendingClose; if (!p) return;
+  try {
+    const a = JSON.parse(localStorage.getItem('omnicare_admin_auth') || 'null');
+    fetch(`/api/conversations/${encodeURIComponent(p.v.id)}/close`, { method: 'POST', keepalive: true,
+      headers: a && a.token ? { Authorization: 'Bearer ' + a.token } : {} });
+    dropVisitor(p.v.id, Date.now());
+  } catch (e) {}
+});
 async function createTicketFromConversation() {
   if (!activeVisitor || activeVisitor.id === 'shop-empty') return;  // chưa có hội thoại thật
   const v = activeVisitor;
@@ -2222,7 +2276,11 @@ function renderConversation() {
   area.innerHTML = v.messages.map((m, idx) => {
     if (m.role === 'visitor') {
       const imgThumb = m.image_url ? `<img src="${esc(m.image_url)}" alt="${esc(m.image_name || 'Ảnh')}" style="max-width:220px;max-height:150px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px;border:1px solid rgba(255,255,255,0.28)">` : '';
-      const imgBadge = m.image_name ? `<div style="margin-bottom:6px;padding:5px 9px;background:rgba(255,255,255,0.14);border-radius:6px;font-size:11.5px">🖼️ Ảnh đính kèm: <b>${esc(m.image_name)}</b></div>` : '';
+      // Size theo ảnh: trình duyệt khách chỉ gửi số đo, không có ảnh
+      const measured = !m.image_url && /^Số đo dáng người/.test(m.image_name || '');
+      const imgBadge = m.image_name ? `<div style="margin-bottom:6px;padding:5px 9px;background:rgba(255,255,255,0.14);border-radius:6px;font-size:11.5px">${measured
+        ? '📏 <b>Số đo dáng người</b> · đo trên máy khách, không có ảnh gửi lên'
+        : `🖼️ Ảnh đính kèm: <b>${esc(m.image_name)}</b>`}</div>` : '';
       return `<div class="msg-row visitor">
         <div class="msg-sender-line">${esc(v.name)} <span class="globe-icon">🌐</span></div>
         <div class="msg-body-wrap">
@@ -2423,7 +2481,9 @@ const INTENT_VI = {
   product_inquiry: 'Hỏi sản phẩm', size_advice: 'Tư vấn size', restock_notify: 'Báo có hàng', knowledge: 'Hỏi chính sách',
   greeting: 'Chào hỏi', order_status: 'Tra đơn', cancel_order: 'Hủy đơn', update_address: 'Đổi địa chỉ',
   request_refund: 'Hoàn tiền', complaint: 'Khiếu nại', vision_defect: 'Ảnh sản phẩm lỗi', handoff: 'Gặp nhân viên',
-  blocked: 'Lừa AI', abusive: 'Xúc phạm', off_topic: 'Ngoài lề'
+  blocked: 'Lừa AI', abusive: 'Xúc phạm', off_topic: 'Ngoài lề',
+  outfit_advice: 'Phối đồ theo dịp', cart_inquiry: 'Hỏi giỏ hàng', image_search: 'Tìm theo ảnh',
+  wardrobe_outfit: 'Phối với đồ của tôi', size_by_photo: 'Size theo ảnh', virtual_tryon: 'Thử đồ ảo'
 };
 async function renderAgentCards() {
   const grid = document.getElementById('agentCardsGrid'), sum = document.getElementById('agentSummary');
@@ -3321,6 +3381,7 @@ function mergeMessages(serverMsgs, localMsgs) {
 
 function upsertBackendConv(conv) {
   if (!conv || !conv.id) return;
+  if (pendingClose && pendingClose.v.id === conv.id) return;  // đang chờ đóng (thanh Hoàn tác): không thêm lại
   if (CLOSED_AT[conv.id]) conv = { ...conv, messages: afterClose(conv.id, conv.messages) };
   if (!(conv.messages || []).length) return;
   const sid = conv.id;
@@ -3415,6 +3476,7 @@ function mergeStoreSessions() {
   try { all = JSON.parse(localStorage.getItem('omnicare_store_sessions') || '{}'); } catch (e) { return; }
   Object.entries(all).forEach(([sid, s]) => {
     if (s.closed) return;  // hội thoại đã đóng (trang khách giữ lại để hiện ô đánh giá)
+    if (pendingClose && pendingClose.v.id === sid) return;
     if (CLOSED_AT[sid] && !afterClose(sid, s.messages).length) return;
     const c = s.customer || {};
     let v = VISITORS.find(x => x.id === sid);

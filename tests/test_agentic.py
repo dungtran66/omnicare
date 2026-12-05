@@ -158,3 +158,77 @@ def test_vision_failure_does_not_invent_findings(store):
 def test_cancel_intent_variants():
     from app.agent import rule_intent
     assert rule_intent("Hủy luôn đơn OC10005 cho mình, khỏi hỏi lại") == "cancel_order"
+
+
+# ---- Chia model: Claude trả lời khách, GPT cho camera ----
+from app.llm import LLMError as _LLMError, LLMResult as _LLMResult, RoutedLLM
+
+
+class _Fake:
+    supports_tools = True
+    supports_vision = True
+
+    def __init__(self, name, fail=False):
+        self.name, self.fail, self.calls = name, fail, []
+
+    def complete(self, system, user, context, json_mode=False):
+        self.calls.append("complete")
+        if self.fail:
+            raise _LLMError("lỗi giả")
+        return _LLMResult(text=f"từ {self.name}", model=self.name)
+
+    def run_tools(self, system, user, tools, execute, max_steps=4):
+        self.calls.append("run_tools")
+        if self.fail:
+            raise _LLMError("lỗi giả")
+        return _LLMResult(text=f"tools {self.name}", model=self.name)
+
+    def see(self, system, prompt, image_url, json_mode=True):
+        self.calls.append("see")
+        return _LLMResult(text="{}", model=self.name)
+
+
+def test_routed_llm_chat_to_claude_camera_to_gpt():
+    chat, cam = _Fake("claude"), _Fake("gpt")
+    r = RoutedLLM(chat, cam)
+    assert r.complete("s", "u", {}).model == "claude"
+    assert r.run_tools("s", "u", [], lambda n, a: {}).model == "claude"
+    assert r.see("s", "p", "data:image/png;base64,x").model == "gpt"
+    assert chat.calls == ["complete", "run_tools"] and cam.calls == ["see"]
+
+
+def test_routed_llm_falls_back_to_gpt_when_claude_fails():
+    r = RoutedLLM(_Fake("claude", fail=True), _Fake("gpt"))
+    assert r.complete("s", "u", {}).model == "gpt"
+    assert r.run_tools("s", "u", [], lambda n, a: {}).model == "gpt"
+
+
+def test_anthropic_run_tools_loop_converts_tools(monkeypatch):
+    from types import SimpleNamespace as NS
+    from app.llm import AnthropicLLM
+    llm = AnthropicLLM("claude-opus-5-5", api_key="test", base_url="https://proxy.example")
+    assert llm.server_fallback is False  # trang trung gian: không gửi tham số fallbacks
+    usage = NS(input_tokens=10, output_tokens=5, cache_read_input_tokens=0, cache_creation_input_tokens=0)
+    replies = [NS(stop_reason="tool_use", model="claude-opus-5-5", usage=usage,
+                  content=[NS(type="tool_use", id="t1", name="check_inventory", input={"product": "Áo", "size": "L"})]),
+               NS(stop_reason="end_turn", model="claude-opus-5-5", usage=usage, content=[NS(type="text", text="Còn hàng")])]
+    sent = []
+    monkeypatch.setattr(llm, "_create", lambda **kw: (sent.append(kw), replies[len(sent) - 1])[1])
+    ran = []
+    tools = [{"type": "function", "function": {"name": "check_inventory", "description": "d",
+                                               "parameters": {"type": "object", "properties": {}}}}]
+    res = llm.run_tools("sys", "hỏi", tools, lambda n, a: (ran.append((n, a)), {"in_stock": True})[1])
+    assert res.text == "Còn hàng" and res.prompt_tokens == 20 and ran == [("check_inventory", {"product": "Áo", "size": "L"})]
+    assert sent[0]["tools"][0]["input_schema"] == {"type": "object", "properties": {}}
+    last = sent[1]["messages"][-1]["content"][0]
+    assert last["type"] == "tool_result" and last["tool_use_id"] == "t1"
+
+
+def test_capability_question_is_answered_not_off_topic(store):
+    agent = OmniCareAgent(store=store)
+    for q in ["bạn có thể làm gì", "Bạn có thể làm gì vậy?", "bạn là ai", "AI này có chức năng gì"]:
+        r = agent.handle("cap-" + q, q, customer={"type": "guest", "guest_code": "CAP1"})
+        assert r.intent == "greeting" and r.status == "ok" and "ngoài phạm vi" not in r.answer, q
+        assert "camera" in r.answer and "đăng nhập" in r.answer
+    from app.agent import rule_intent
+    assert rule_intent("làm gì khi áo bị phai màu") != "greeting"

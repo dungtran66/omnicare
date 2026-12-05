@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ai_features, guardrails
+from . import ai_features, fitting, guardrails
 from .llm import LLM, QUOTA_KEY, LLMError, MockLLM, QuotaExceeded, build_llm, render_context
 from .observability import Trace, TraceStore
 from .rag import normalize
@@ -65,7 +65,8 @@ Trả về JSON: {{"intent": "<nhãn>"}}"""
 INTENTS = {
     "greeting", "order_status", "knowledge", "complaint", "handoff",
     "product_inquiry", "cancel_order", "update_address", "request_refund", "vision_defect",
-    "size_advice", "restock_notify", "abusive", "off_topic", "outfit_advice", "cart_inquiry", "image_search"
+    "size_advice", "restock_notify", "abusive", "off_topic", "outfit_advice", "cart_inquiry", "image_search",
+    "wardrobe_outfit", "size_by_photo"
 }
 HEIGHT_RE = re.compile(r"(?:\b1\s?m\s?(\d{1,2})\b|\b(1[4-9]\d)\s?cm\b)", re.IGNORECASE)
 WEIGHT_RE = re.compile(r"\b(\d{2,3})\s?(?:kg|ky|ký|kí|ki)\b", re.IGNORECASE)
@@ -146,12 +147,15 @@ SIZE_RE = re.compile(r"\bsize\s*(xs|s|m|l|xl|xxl|freesize)\b", re.IGNORECASE)
 # đọc danh sách này qua GET /api/agent/overview. Sửa luồng trong handle() thì cập nhật cả đây.
 BRANCHES: list[dict[str, Any]] = [
     {"id": "product", "name": "Tư vấn sản phẩm & phối đồ",
-     "intents": ["product_inquiry", "size_advice", "restock_notify", "outfit_advice", "cart_inquiry", "image_search"],
+     "intents": ["product_inquiry", "size_advice", "restock_notify", "outfit_advice", "cart_inquiry", "image_search",
+                 "wardrobe_outfit", "size_by_photo"],
      "tools": ["search_products", "check_inventory", "recommend_size", "subscribe_restock"], "kb": ["thoi_trang_size.md"],
      "desc": "Tìm sản phẩm, báo giá và tồn kho theo size, gợi ý size theo chiều cao/cân nặng, Stylist AI phối cả bộ theo dịp, "
              "đăng ký báo khi có hàng lại, đọc giỏ hàng khách đang có để tính tạm tính, phí ship và tổng tiền, "
              "tìm mẫu giống ảnh khách gửi, nhớ số đo và món khách từng xem (thành viên), "
-             "gợi ý mua thêm cho đủ freeship. Model tự gọi thêm công cụ tra cứu khi câu hỏi cần nhiều bước. "
+             "gợi ý mua thêm cho đủ freeship. Phòng thử đồ AI: phối với món đồ khách chụp, gợi ý size theo ảnh "
+             "toàn thân (dáng người đo ngay trên máy khách, ảnh không gửi lên máy chủ), thử đồ ảo. "
+             "Model tự gọi thêm công cụ tra cứu khi câu hỏi cần nhiều bước. "
              "Giá trong câu trả lời được đối chiếu với danh mục."},
     {"id": "knowledge", "name": "Chính sách & câu hỏi chung", "intents": ["knowledge", "greeting"],
      "tools": ["search_knowledge_base", "search_products"], "kb": ["*"],
@@ -194,6 +198,20 @@ def off_topic_msg() -> str:
             "tìm sản phẩm, tư vấn size, phí ship, đổi trả hay kiểm tra đơn hàng. Bạn đang cần gì nè?")
 
 
+def capability_msg(customer: dict[str, Any] | None = None) -> str:
+    """Trả lời "bạn có thể làm gì": liệt kê việc trợ lý làm được, theo đúng tính năng của shop đang bật."""
+    shop = active_shop()
+    lines = ["tìm sản phẩm, báo giá và kiểm tra còn hàng theo size, màu"]
+    if shop.size_advice:
+        lines += ["tư vấn size theo chiều cao, cân nặng và gợi ý phối đồ theo dịp",
+                  "dùng camera: tìm mẫu giống ảnh, phối với đồ bạn đang có, gợi ý size theo ảnh toàn thân, thử đồ ảo"]
+    lines += ["giải đáp đổi trả, vận chuyển, bảo hành, thanh toán", "tính tiền giỏ hàng và phí ship"]
+    member = (customer or {}).get("type") == "member"
+    lines.append("tra cứu, hủy đơn, đổi địa chỉ, hoàn tiền và chuyển bạn tới nhân viên khi cần" if member
+                 else "tra cứu đơn hàng, hủy đơn hay đổi địa chỉ (bạn đăng nhập tài khoản giúp mình nhé)")
+    return (f"Mình là trợ lý AI của {shop.name}. Mình có thể giúp bạn: " + "; ".join(lines) + ". Bạn muốn bắt đầu với việc gì nè?")
+
+
 def abusive_guest_msg() -> str:
     return (f"Mình rất tiếc vì trải nghiệm chưa tốt của bạn. Để nhân viên kiểm tra và xử lý trực tiếp, bạn đăng nhập "
             f"tài khoản {active_shop().name} giúp mình nhé. Mình vẫn có thể giải đáp chính sách đổi trả, vận chuyển ngay tại đây.")
@@ -226,8 +244,17 @@ class AgentResponse:
         return self.__dict__.copy()
 
 
+# Khách hỏi trợ lý làm được gì / là ai -> giới thiệu khả năng (trước đây rơi vào "ngoài phạm vi")
+CAPABILITY_RE = re.compile(
+    r"^\s*(ban|em|shop|tro ly|ai|ai nay|bot|chatbot|tro ly nay) (co the |duoc )?(lam|giup|ho tro|tu van)( duoc)?"
+    r" (gi|nhung gi|cai gi|duoc gi)( cho (minh|toi|em|ban))?( vay| the| a| nhi| nao)?\s*\??\s*$"
+    r"|\b(ban|em) la (ai|gi)\b|\b(chuc nang|tinh nang|kha nang) (gi|cua ban|nao)\b|\bhuong dan (su dung|dung)\b")
+
+
 def rule_intent(text: str) -> str:
     t = normalize(text)
+    if CAPABILITY_RE.search(t) and len(t) <= 80:
+        return "greeting"
     if re.search(r"\b(nhan vien|nguoi that|tong dai vien|gap (nguoi|quan ly)|noi chuyen voi nguoi)\b", t):
         return "handoff"
     if re.search(r"\b(huy don|muon huy|huy giup|huy luon|huy (dum|ho|di))\b", t):
@@ -461,6 +488,112 @@ class OmniCareAgent:
                     confidence=None)
         return base
 
+    # ------------------------------------------------------------ Phòng thử đồ AI (app/fitting.py)
+    def _wardrobe(self, trace: Trace, sess: dict[str, Any], image_info: dict[str, Any], text: str, flags: list[str],
+                  context: dict[str, Any], matched_products: list[dict[str, Any]], grounded_extra: list[str]):
+        """Khách chụp món đồ có sẵn trong tủ -> chọn 2-3 món của shop phối cùng."""
+        gender = (self._memory(sess) or {}).get("gender") or sess.get("view_gender")
+        with trace.span("vision:wardrobe", image_name=image_info.get("name")) as sp:
+            r = fitting.wardrobe_outfit(self.llm, str(image_info.get("image_url") or ""), text, self.tools.products, gender)
+            sp.attributes.update(item=r.get("item"), items=[p["id"] for p in r["items"]], ai=r["ai"])
+        flags.append("multimodal_vision")
+        if r.get("model"):
+            note_llm(trace, r["model"], "phối đồ từ tủ quần áo")
+        elif not isinstance(self.llm, MockLLM):
+            flags.append("llm_fallback")
+        if not r["items"]:
+            return r["answer"], "clarify", "wardrobe_outfit"
+        answer = r["answer"]
+        if self._price_mismatch(answer):
+            flags.append("price_mismatch")
+            answer = "Mình gợi ý bạn phối thêm: " + ", ".join(f"{p['name']} ({fitting._vnd(p['price'])})" for p in r["items"]) + "."
+        if len(r["items"]) > 1:
+            answer += f" Cả {len(r['items'])} món {fitting._vnd(r['total'])}."
+        grounded_extra += [json.dumps(r["items"], ensure_ascii=False), fitting._vnd(r["total"])]
+        context["tool_results"].append({"tool": "stylist_wardrobe", "result": {"item": r.get("item"), "items": r["items"]}})
+        for p in r["items"]:
+            matched_products.append({"id": p["id"], "name": p["name"], "price": p["price"], "category": p.get("category", ""),
+                                     "sizes": p.get("sizes", {}), "colors": p.get("colors", []), "img": f"img/{p['id']}.jpg"})
+        sess["last_product"] = r["items"][0]["name"]
+        if r.get("item"):
+            mem = self._memory(sess)
+            if mem is not None:  # thành viên: nhớ tủ đồ bằng chữ mô tả (không lưu ảnh)
+                self._remember(sess, wardrobe=([r["item"]] + [x for x in mem.get("wardrobe", []) if x != r["item"]])[:5])
+        return answer, "ok", "wardrobe_outfit"
+
+    def _size_by_photo(self, trace: Trace, sess: dict[str, Any], image_info: dict[str, Any], text: str,
+                       flags: list[str], calls: list[dict[str, Any]], context: dict[str, Any],
+                       matched_products: list[dict[str, Any]] | None = None):
+        """Size theo bảng (chiều cao + cân nặng khách nhập) rồi chỉnh +/-1 bậc theo dáng người trong ảnh toàn thân.
+        Ảnh chỉ dùng trong lượt này, không lưu vào hội thoại."""
+        norm_text = normalize(text)
+        hm, wm = HEIGHT_RE.search(text), WEIGHT_RE.search(text)
+        if not (hm and wm):
+            return ("Để gợi ý size bằng ảnh, bạn nhập giúp mình chiều cao và cân nặng (ví dụ: cao 1m65, nặng 55kg) rồi chụp lại nhé. "
+                    "Ảnh không đo được chiều cao hay cân nặng chính xác."), "clarify", "size_by_photo"
+        h, w = height_cm(hm), int(wm.group(1))
+        pid = image_info.get("product_id") or sess.get("page_product_id")
+        prod = next((p for p in self.tools.products if p["id"] == pid), None)
+        said = "nu" if FEMALE_RE.search(norm_text) else "nam" if MALE_RE.search(norm_text) else None
+        gender = said or (prod.get("gender") if prod and prod.get("gender") in ("nam", "nu") else None) \
+            or (self._memory(sess) or {}).get("gender") or sess.get("view_gender")
+        metrics = image_info.get("body_metrics")
+        on_device = isinstance(metrics, dict)
+        if on_device:
+            # Trình duyệt đã đo dáng bằng MediaPipe Pose: không có ảnh nào gửi lên, không cần gọi model
+            with trace.span("pose:body_metrics") as sp:
+                body = fitting.body_from_metrics(metrics, h, w, gender)
+                sp.attributes.update(ok=bool(body), **({k: body[k] for k in ("build", "shoulders", "hips", "shoulder_cm")} if body else {}))
+            flags += ["on_device_pose", "photo_not_sent"]
+            model = ""
+        else:
+            with trace.span("vision:body_shape") as sp:
+                body, model = fitting.analyze_body(self.llm, str(image_info.get("image_url") or ""))
+                sp.attributes.update(ok=bool(body and body["ok"]), **({k: body[k] for k in ("build", "shoulders", "torso")} if body else {}))
+            flags += ["multimodal_vision", "photo_not_stored"]
+        if model:
+            note_llm(trace, model, "xem dáng người")
+        if body and not body["ok"]:
+            return (f"Mình chưa dùng được ảnh này: {(body['issue'] or 'chưa thấy rõ toàn thân').rstrip('. ')}. Bạn đứng cách máy khoảng 2-3 mét, "
+                    "thấy đủ từ đầu tới chân, đủ sáng rồi chụp lại giúp mình nhé."), "clarify", "size_by_photo"
+        args: dict[str, Any] = {"height_cm": h, "weight_kg": w}
+        if prod:
+            args["product"] = prod["name"]
+        if gender:
+            args["gender"] = gender
+        r = self._call_tool(trace, "recommend_size", args, calls)
+        context["tool_results"].append({"tool": "recommend_size", "result": r})
+        if r.get("free_size"):
+            return f"{r['product']} là sản phẩm một cỡ nên bạn không cần chọn size nhé.", "ok", "size_by_photo"
+        base = r["recommended_size"]
+        size, why = fitting.adjust_size(base, body, prod) if body else (base, "")
+        name = f" cho {prod['name']}" if prod else ""
+        answer = f"Mình gợi ý size {size}{name}.".replace("  ", " ")
+        answer += f" Theo bảng size {r.get('chart', '')}, chiều cao {h}cm và cân nặng {w}kg ứng với size {base}.".replace("  ", " ")
+        if body:
+            answer += f" Từ ảnh toàn thân: {body['note'].rstrip('. ') or 'dáng người ' + body['build']}."
+            answer += (f" Vì {why}, mình nâng lên size {size} để mặc thoải mái hơn." if fitting._SIZES.index(size) > fitting._SIZES.index(base)
+                       else f" Vì {why}, size {size} sẽ vừa người hơn." if size != base
+                       else " Dáng của bạn khớp với bảng size.")
+        else:
+            flags.append("llm_fallback") if not isinstance(self.llm, MockLLM) else None
+            answer += " Lúc này mình chưa đọc được dáng từ ảnh nên gợi ý theo bảng size."
+        alt = fitting._SIZES[fitting._SIZES.index(size) + 1] if size in fitting._SIZES[:-1] else None
+        if alt and (r.get("between_sizes") or size != base):
+            answer += f" Nếu bạn thích mặc rộng rãi có thể lấy size {alt}."
+        if prod and prod.get("sizes"):
+            st = prod["sizes"].get(size, 0)
+            answer += f" Size {size} hiện còn {st} sản phẩm." if st else f" Size {size} đang tạm hết, bạn nhắn 'báo khi có hàng' nhé."
+            if matched_products is not None:
+                matched_products.append({"id": prod["id"], "name": prod["name"], "price": prod["price"], "category": prod.get("category", ""),
+                                         "sizes": prod.get("sizes", {}), "colors": prod.get("colors", []), "img": f"img/{prod['id']}.jpg",
+                                         "pick_size": size})
+        answer += (" Ảnh được đo ngay trên máy của bạn, không gửi lên máy chủ." if on_device
+                   else " Ảnh của bạn chỉ dùng cho lần gợi ý này và không được lưu lại.")
+        self._remember(sess, body={"height": h, "weight": w, "size": size, "chart": r.get("chart", "nam"),
+                                   **({"shape": body["build"], "shoulders": body["shoulders"]} if body else {})})
+        return answer, "ok", "size_by_photo"
+
     def _image_search_answer(self, vr: dict[str, Any], matched_products: list[dict[str, Any]]) -> str:
         """Tìm sản phẩm bằng ảnh: thẻ sản phẩm = các mẫu model chọn trong danh mục (giá lấy từ danh mục)."""
         vnd = lambda n: f"{int(n):,}".replace(",", ".") + "đ"  # noqa: E731
@@ -686,6 +819,7 @@ class OmniCareAgent:
             p = next((x for x in self.tools.products if x["id"] == pid), None)
             if p:
                 sess["last_product"] = p["name"]
+                sess["page_product_id"] = p["id"]
 
     def _cart_answer(self, sess: dict[str, Any]) -> str:
         items = sess.get("cart") or []
@@ -727,7 +861,8 @@ class OmniCareAgent:
                 self.store.save_customer(customer["member_id"], customer)
         if sess.get("customer"):
             trace.attributes["customer_type"] = sess["customer"].get("type", "guest")
-        self.tools.last_image_url = image_info.get("image_url") if image_info else None
+        self.tools.last_image_url = (image_info.get("image_url")
+                                     if image_info and image_info.get("mode") != "body_size" else None)
         flags: list[str] = []
         calls: list[dict[str, Any]] = []
         citations: list[dict[str, Any]] = []
@@ -744,7 +879,7 @@ class OmniCareAgent:
                 "role": "visitor",
                 "text": effective_msg,
                 "image_name": image_info.get("name") if image_info else None,
-                "image_url": image_info.get("image_url") if image_info else None,
+                "image_url": image_info.get("image_url") if image_info and image_info.get("mode") != "body_size" else None,
                 "at": int(now * 1000),
             })
             ack = "👩‍💼 Nhân viên CSKH đang trực tiếp phụ trách phiên chat này và đã nhận được tin nhắn của bạn."
@@ -789,9 +924,15 @@ class OmniCareAgent:
             wants_defect = bool(DEFECT_RE.search(norm_text)) or image_info is not None and image_info.get("preset") == "defect"
             wants_search = bool(IMAGE_SEARCH_RE.search(norm_text)) and not wants_defect
             can_see = getattr(self.llm, "supports_vision", False)
+            fit_mode = (image_info or {}).get("mode") if (image_info or {}).get("mode") in ("wardrobe", "body_size") else None
             denied = (self._access_check(trace, sess, "vision_defect", text)
-                      if image_info and (wants_defect or not can_see) else None)
-            if denied:
+                      if image_info and not fit_mode and (wants_defect or not can_see) else None)
+            if fit_mode == "wardrobe":
+                answer, status, intent = self._wardrobe(trace, sess, image_info, text, flags, context, matched_products,
+                                                        grounded_extra)
+            elif fit_mode == "body_size":
+                answer, status, intent = self._size_by_photo(trace, sess, image_info, text, flags, calls, context, matched_products)
+            elif denied:
                 answer, status, deny_flag = denied
                 intent = "vision_defect"
                 flags.append(deny_flag)
@@ -882,6 +1023,8 @@ class OmniCareAgent:
                     with trace.span("cart:summarize") as sp:
                         sp.attributes["items"] = len(sess.get("cart") or [])
                         answer = self._cart_answer(sess)
+                elif intent == "greeting" and CAPABILITY_RE.search(norm_text):
+                    answer = capability_msg(sess.get("customer"))
                 elif intent == "greeting":
                     answer = (f"Chào bạn! Mình là trợ lý của {active_shop().name}. Mình có thể giúp bạn tìm sản phẩm, tư vấn size, "
                               "kiểm tra đơn hàng và giải đáp đổi trả, vận chuyển. Bạn cần gì nè?")
@@ -1114,7 +1257,7 @@ class OmniCareAgent:
             citations = [{"title": d["title"], "source": d["source"], "score": d["score"]} for d in context["documents"]]
 
             # 2) Output guardrail
-            if status not in ("clarify", "fallback", "confirm", "login_required", "denied") and intent not in ("greeting", "vision_defect", "cart_inquiry", "image_search"):
+            if status not in ("clarify", "fallback", "confirm", "login_required", "denied") and intent not in ("greeting", "vision_defect", "cart_inquiry", "image_search", "size_by_photo"):
                 with trace.span("guardrail:output") as s:
                     ctx_texts = [d["text"] for d in context["documents"]] + \
                                 [json.dumps(t["result"], ensure_ascii=False) for t in context["tool_results"]] + grounded_extra
@@ -1135,7 +1278,7 @@ class OmniCareAgent:
                 extra = self._upsell_hint(matched_products, text)
                 if extra:
                     answer = f"{answer} {extra}"
-            if matched_products and intent != "outfit_advice":  # bộ phối đồ giữ đủ các món đã chọn
+            if matched_products and intent not in ("outfit_advice", "wardrobe_outfit", "size_by_photo"):  # bộ phối đồ / thẻ size giữ nguyên
                 matched_products = self._cards_for_answer(answer, matched_products)
 
         # 3) Memory + persist trace & conversation
@@ -1152,7 +1295,7 @@ class OmniCareAgent:
             "role": "visitor",
             "text": effective_msg,
             "image_name": image_info.get("name") if image_info else None,
-            "image_url": image_info.get("image_url") if image_info else None,
+            "image_url": image_info.get("image_url") if image_info and image_info.get("mode") != "body_size" else None,
             "at": int(now * 1000),
         })
         sess["messages"].append({

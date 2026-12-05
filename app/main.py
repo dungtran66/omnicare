@@ -18,9 +18,9 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ai_features, auth, autofaq, config
+from . import ai_features, auth, autofaq, config, fitting
 from .agent import OmniCareAgent, shipping_fee
-from .llm import build_llm
+from .llm import LLMError, build_llm
 from .rag import parse_document_to_markdown
 from .shop import activate as activate_shop, active as active_shop, list_shops
 from .tools import ToolError
@@ -277,6 +277,77 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
     await _broadcast_ws({"event": "conversation_updated", "session_id": sid, "conversation": sess})
     _schedule_handoff_summary(sid, res)
     return {"session_id": sid, "takeover": bool(sess.get("takeover", False)), **res.to_dict()}
+
+
+class TryOnRequest(BaseModel):
+    session_id: str = Field(pattern=SID_PATTERN)
+    product_id: str = Field(max_length=20)
+    image: str = Field(max_length=8_500_000)  # data URL ảnh khách (chỉ dùng trong lượt này, không lưu)
+    part: str = Field(default="", pattern=r"^(|top|bottom|full)$")  # áo / quần / toàn thân
+    consent: bool = False
+
+
+@app.get("/api/tryon/status")
+def tryon_status() -> dict[str, Any]:
+    """Trang bán hàng hỏi để biết có thử đồ bằng AI thật hay chỉ minh họa."""
+    cfg = fitting.tryon_config()
+    return {"ai": bool(cfg["key"]), "model": cfg["model"] if cfg["key"] else "", "per_day": int(os.getenv("TRYON_PER_DAY", "3"))}
+
+
+@app.post("/api/tryon")
+async def tryon(req: TryOnRequest) -> dict[str, Any]:
+    """Thử đồ ảo: ảnh khách + ảnh sản phẩm -> model tạo ảnh (chạy nền, trả job_id; trang web hỏi GET /api/tryon/{job_id}).
+    Không có model / hết lượt -> chế độ minh họa (preview). Ảnh khách và ảnh kết quả không được lưu;
+    trace chỉ ghi sản phẩm, phần thử, chế độ và thời gian."""
+    if not req.consent:
+        raise HTTPException(400, "Cần đồng ý cho phép dùng ảnh để thử đồ")
+    _check_rate_limit(req.session_id)
+    prod = next((p for p in agent.tools.products if p["id"] == req.product_id), None)
+    if not prod:
+        raise HTTPException(404, "Không tìm thấy sản phẩm")
+    if not req.image.startswith("data:image/"):
+        raise HTTPException(400, "Ảnh không hợp lệ")
+    from .observability import Trace
+    part = req.part or fitting.part_for(prod)
+    out: dict[str, Any] = {"product_id": prod["id"], "product_name": prod["name"], "price": prod["price"], "part": part}
+
+    def save_trace(mode: str, flags: list[str], model: str = "", seconds: float = 0) -> None:
+        trace = Trace(req.session_id, f"[thử đồ ảo · {part}] {prod['name']}")
+        trace.attributes.update(tryon_part=part, tryon_seconds=seconds)
+        if model:
+            trace.attributes["llm_used"] = [{"model": model, "purpose": "thử đồ ảo"}]
+        agent.store.save(trace, f"Thử đồ ảo {prod['name']} ({mode})", "ok" if mode == "ai" else "fallback",
+                         "virtual_tryon", ["photo_not_stored"] + flags)
+
+    if not fitting.tryon_enabled():
+        save_trace("preview", [])
+        return {**out, "mode": "preview", "note": "Chưa bật model tạo ảnh, đang hiển thị ảnh của bạn cạnh sản phẩm để so sánh."}
+    left = fitting.tryon_quota_take(req.session_id)
+    if left is None:
+        save_trace("preview", ["quota_exceeded"])
+        return {**out, "mode": "preview", "note": "Bạn đã dùng hết lượt thử đồ bằng AI hôm nay, đang hiển thị chế độ so sánh."}
+
+    def done(res: dict[str, Any]) -> None:
+        if res["status"] == "done":
+            save_trace("ai", [], res["model"], res["seconds"])
+        else:
+            save_trace("error", ["tryon_error"], seconds=res["seconds"])
+
+    jid = fitting.start_tryon_job(req.session_id, req.image, prod, part, on_done=done)
+    return {**out, "mode": "pending", "job_id": jid, "remaining": left}
+
+
+@app.get("/api/tryon/{job_id}")
+def tryon_job(job_id: str, session_id: str) -> dict[str, Any]:
+    j = fitting.take_tryon_job(job_id, session_id)
+    if j is None:
+        raise HTTPException(404, "Không tìm thấy lượt thử đồ")
+    if j["status"] == "done":
+        return {"mode": "ai", "image": j["image"], "model": j["model"], "seconds": j["seconds"],
+                "note": "Ảnh do AI tạo để minh họa, màu và độ vừa thực tế có thể khác."}
+    if j["status"] == "error":
+        return {"mode": "preview", "note": "Chưa tạo được ảnh thử đồ lúc này, đang hiển thị chế độ so sánh."}
+    return {"mode": "pending"}
 
 
 @app.post("/api/chat/stream")
@@ -949,7 +1020,11 @@ def widget_demo_page() -> FileResponse:
 
 @app.get("/store")
 @app.get("/store.html")
-def store_page() -> FileResponse:
+def store_page(request: Request) -> FileResponse:
+    # Bản đang thử (store_new.html) chỉ hiện khi mở bằng localhost; link công khai vẫn là store.html
+    trial = STATIC / "store_new.html"
+    if trial.exists() and request.url.hostname in ("localhost", "127.0.0.1"):
+        return FileResponse(trial, headers=NO_CACHE)
     return FileResponse(STATIC / "store.html", headers=NO_CACHE)
 
 

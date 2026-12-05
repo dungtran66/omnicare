@@ -96,6 +96,16 @@ _INFLIGHT = threading.BoundedSemaphore(max(1, int(os.getenv("LLM_MAX_CONCURRENCY
 _RETRY_429 = (1.5, 4.0)  # giây chờ trước lần thử lại thứ 1, 2 khi bị 429
 
 
+def _json_body(raw: bytes) -> dict[str, Any]:
+    """Đọc JSON trả về. Một số proxy (vd codex.fosta.app với model Claude) gắn thêm `data: [DONE]` sau JSON -> bỏ phần thừa."""
+    text = raw.decode("utf-8", "replace").strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        obj, _ = json.JSONDecoder().raw_decode(text)
+        return obj
+
+
 class OpenAICompatibleLLM(LLM):
     name = "openai"
     supports_tools = True
@@ -122,7 +132,7 @@ class OpenAICompatibleLLM(LLM):
             try:
                 req = urllib.request.Request(f"{self.base_url}/chat/completions", data=body, headers=headers)
                 with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    return json.loads(resp.read())
+                    return _json_body(resp.read())
             except urllib.error.HTTPError as exc:
                 if exc.code != 429 or attempt == len(_RETRY_429):
                     raise LLMError(f"Lỗi gọi model: {exc}") from exc
@@ -181,10 +191,20 @@ class OpenAICompatibleLLM(LLM):
                 errors.append(f"{mdl}: phản hồi không hợp lệ ({exc})")
         raise LLMError("; ".join(errors) or "Không gọi được model")
 
+    def _vision_models(self):
+        """Model đọc ảnh: VISION_MODEL (nếu đặt) chạy trước, rồi tới các model chat. Đọc ảnh chậm hơn trả lời chữ nên
+        mỗi model được chờ VISION_TIMEOUT giây (mặc định 45), tránh bỏ ngang ở giây 20 rồi chạy lại từ đầu ở model khác."""
+        wait = float(os.getenv("VISION_TIMEOUT", "45"))
+        seen = []
+        for mdl in [os.getenv("VISION_MODEL", "").strip(), self.model, *self.fallback_models]:
+            if mdl and mdl not in seen:
+                seen.append(mdl)
+                yield mdl, wait
+
     def see(self, system: str, prompt: str, image_url: str, json_mode: bool = True) -> LLMResult:
         """Gửi ảnh (data URL jpeg/png/webp/gif hoặc http) cho model đọc."""
         errors: list[str] = []
-        for mdl, timeout in self._models():
+        for mdl, timeout in self._vision_models():
             payload: dict[str, Any] = {"model": mdl, "temperature": 0.1, "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": [{"type": "text", "text": prompt},
@@ -192,7 +212,7 @@ class OpenAICompatibleLLM(LLM):
             if json_mode:
                 payload["response_format"] = {"type": "json_object"}
             try:
-                data = self._post(payload, max(timeout, 20))
+                data = self._post(payload, timeout)
                 u = data.get("usage") or {}
                 return LLMResult(text=data["choices"][0]["message"]["content"] or "",
                                  prompt_tokens=u.get("prompt_tokens", 0), completion_tokens=u.get("completion_tokens", 0),
@@ -247,13 +267,18 @@ class OpenAICompatibleLLM(LLM):
 class AnthropicLLM(LLM):
     """Claude qua SDK chính thức `anthropic` (Messages API).
 
-    * Khóa API: tham số `api_key`, hoặc để trống để SDK tự đọc `ANTHROPIC_API_KEY` / hồ sơ `ant auth login`.
-    * Bật `fallbacks: "default"`: nếu Claude từ chối vì bộ lọc an toàn, API tự chạy lại trên model dự phòng.
+    * Khóa: tham số `api_key`, hoặc để trống để SDK tự đọc `ANTHROPIC_API_KEY` / hồ sơ `ant auth login`.
+    * `base_url`: để trống = API chính thức của Anthropic; đặt `ANTHROPIC_BASE_URL` khi đi qua trang trung gian
+      có API kiểu Anthropic (vd codex.fosta.app).
+    * API chính thức: bật `fallbacks: "default"` (Claude từ chối vì bộ lọc an toàn thì API tự chạy lại trên model
+      dự phòng). Trang trung gian không nhận tham số này nên tắt; khi đó agent tự chuyển sang model GPT dự phòng.
     * `json_mode` (phân loại ý định) dùng structured outputs nên luôn trả JSON hợp lệ.
+    * `run_tools`: Claude tự gọi công cụ (tool use) theo vòng lặp, như `OpenAICompatibleLLM.run_tools`.
     * System prompt được cache (prompt caching) để giảm chi phí khi hội thoại lặp lại.
     """
 
     name = "anthropic"
+    supports_tools = True
     _FALLBACK_BETA = "server-side-fallback-2026-07-01"
     _INTENT_SCHEMA = {
         "type": "object",
@@ -263,48 +288,37 @@ class AnthropicLLM(LLM):
     }
 
     def __init__(self, model: str, api_key: str = "", timeout: float = 30, effort: str = "medium",
-                 max_tokens: int = 2048):
+                 max_tokens: int = 4096, base_url: str = ""):
         import anthropic  # import muộn: chỉ cần khi dùng Claude
 
         self._anthropic = anthropic
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
+        self.base_url = (base_url or "").rstrip("/")
+        self.server_fallback = not self.base_url or "anthropic.com" in self.base_url
         kwargs: dict[str, Any] = {"timeout": timeout, "max_retries": 2}
         if api_key:
             kwargs["api_key"] = api_key
+        if self.base_url:
+            kwargs["base_url"] = self.base_url
         try:
             self.client = anthropic.Anthropic(**kwargs)
         except Exception as exc:  # thiếu khóa khi khởi tạo -> báo lỗi lúc gọi, agent sẽ tự fallback
             self.client = None
             self._init_error = str(exc)
 
-    def complete(self, system: str, user: str, context: dict[str, Any], json_mode: bool = False) -> LLMResult:
+    def _create(self, **kw: Any) -> Any:
+        """Gọi Messages API, đổi lỗi SDK thành LLMError để agent rơi về model dự phòng."""
         if self.client is None:
             raise LLMError(f"Chưa cấu hình Claude: {self._init_error}")
         quota_take()
-        if json_mode:
-            content = user
-            output_config: dict[str, Any] = {
-                "effort": "low",  # phân loại ý định là việc đơn giản
-                "format": {"type": "json_schema", "schema": self._INTENT_SCHEMA},
-            }
-            max_tokens = 1024
-        else:
-            content = f"NGỮ CẢNH:\n{render_context(context)}\n\nCÂU HỎI CỦA KHÁCH:\n{user}"
-            output_config = {"effort": self.effort}
-            max_tokens = self.max_tokens
         a = self._anthropic
         try:
-            resp = self.client.beta.messages.create(
-                model=self.model,
-                max_tokens=max_tokens,
-                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": content}],
-                output_config=output_config,
-                betas=[self._FALLBACK_BETA],
-                fallbacks="default",
-            )
+            if self.server_fallback:
+                resp = self.client.beta.messages.create(betas=[self._FALLBACK_BETA], fallbacks="default", **kw)
+            else:
+                resp = self.client.messages.create(**kw)
         except a.AuthenticationError as exc:
             raise LLMError("Khóa API Claude không hợp lệ") from exc
         except a.RateLimitError as exc:
@@ -319,12 +333,103 @@ class AnthropicLLM(LLM):
             raise
         if resp.stop_reason == "refusal":
             raise LLMError("Claude từ chối trả lời yêu cầu này")
-        text = "".join(b.text for b in resp.content if b.type == "text")
-        u = resp.usage
-        prompt_tokens = (u.input_tokens or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0) \
+        return resp
+
+    def _system(self, system: str) -> list[dict[str, Any]]:
+        return [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+
+    @staticmethod
+    def _tokens(u: Any) -> tuple[int, int]:
+        prompt = (u.input_tokens or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0) \
             + (getattr(u, "cache_creation_input_tokens", 0) or 0)
-        return LLMResult(text=text, prompt_tokens=prompt_tokens, completion_tokens=u.output_tokens or 0,
-                         model=resp.model)
+        return prompt, u.output_tokens or 0
+
+    def complete(self, system: str, user: str, context: dict[str, Any], json_mode: bool = False) -> LLMResult:
+        if json_mode:
+            content = user
+            output_config: dict[str, Any] = {
+                "effort": "low",  # phân loại ý định là việc đơn giản
+                "format": {"type": "json_schema", "schema": self._INTENT_SCHEMA},
+            }
+            max_tokens = 1024
+        else:
+            content = f"NGỮ CẢNH:\n{render_context(context)}\n\nCÂU HỎI CỦA KHÁCH:\n{user}"
+            output_config = {"effort": self.effort}
+            max_tokens = self.max_tokens
+        resp = self._create(model=self.model, max_tokens=max_tokens, system=self._system(system),
+                            messages=[{"role": "user", "content": content}], output_config=output_config)
+        pt, ct = self._tokens(resp.usage)
+        return LLMResult(text="".join(b.text for b in resp.content if b.type == "text"),
+                         prompt_tokens=pt, completion_tokens=ct, model=resp.model)
+
+    def run_tools(self, system: str, user: str, tools: list[dict[str, Any]],
+                  execute: Callable[[str, dict[str, Any]], dict[str, Any]], max_steps: int = 4) -> LLMResult:
+        """Vòng lặp tool use: Claude chọn công cụ -> code chạy (agent kiểm tra quyền) -> trả tool_result -> ... -> trả lời.
+        `tools` theo định dạng function calling của OpenAI (agent dùng chung), đổi sang `input_schema` của Anthropic."""
+        specs = [{"name": t["function"]["name"], "description": t["function"].get("description", ""),
+                  "input_schema": t["function"].get("parameters") or {"type": "object", "properties": {}}}
+                 for t in tools if t.get("function")]
+        msgs: list[dict[str, Any]] = [{"role": "user", "content": user}]
+        pt = ct = 0
+        for _ in range(max_steps + 1):
+            resp = self._create(model=self.model, max_tokens=self.max_tokens, system=self._system(system),
+                                messages=msgs, tools=specs, output_config={"effort": self.effort})
+            p, c = self._tokens(resp.usage)
+            pt, ct = pt + p, ct + c
+            uses = [b for b in resp.content if b.type == "tool_use"]
+            if not uses:  # xét khối tool_use, không xét stop_reason: proxy codex.fosta.app trả end_turn cả khi gọi công cụ
+                return LLMResult(text="".join(b.text for b in resp.content if b.type == "text"),
+                                 prompt_tokens=pt, completion_tokens=ct, model=resp.model)
+            # giữ nguyên toàn bộ content (kể cả khối thinking) khi gửi lại; mọi tool_result chung một lượt user
+            msgs.append({"role": "assistant", "content": resp.content})
+            results = []
+            for b in uses:
+                r = execute(b.name, b.input if isinstance(b.input, dict) else {})
+                results.append({"type": "tool_result", "tool_use_id": b.id,
+                                "content": json.dumps(r, ensure_ascii=False)[:6000], "is_error": "error" in r})
+            msgs.append({"role": "user", "content": results})
+        raise LLMError("Claude gọi công cụ quá nhiều bước")
+
+
+class RoutedLLM(LLM):
+    """Chia việc cho 2 model: `chat` (Claude) trả lời khách, tự gọi công cụ, phân loại, Copilot, báo cáo;
+    `camera` (GPT qua proxy OpenAI-compatible) đọc ảnh cho các tính năng camera. Chat lỗi -> thử `camera`
+    (model GPT) trước khi agent rơi về MockLLM. Tạo ảnh thử đồ ảo vẫn do fitting.tryon_config chọn (GPT)."""
+
+    supports_tools = True
+
+    def __init__(self, chat: LLM, camera: LLM):
+        self.chat, self.camera = chat, camera
+        self.supports_vision = getattr(camera, "supports_vision", False)
+        self.name = f"{chat.name} + {camera.name} (camera)"
+
+    def complete(self, system: str, user: str, context: dict[str, Any], json_mode: bool = False) -> LLMResult:
+        try:
+            return self.chat.complete(system, user, context, json_mode)
+        except QuotaExceeded:
+            raise
+        except LLMError as first:
+            try:
+                return self.camera.complete(system, user, context, json_mode)
+            except LLMError as exc:
+                raise LLMError(f"{first}; dự phòng: {exc}") from exc
+
+    def run_tools(self, system: str, user: str, tools: list[dict[str, Any]],
+                  execute: Callable[[str, dict[str, Any]], dict[str, Any]], max_steps: int = 4) -> LLMResult:
+        try:
+            return self.chat.run_tools(system, user, tools, execute, max_steps)
+        except QuotaExceeded:
+            raise
+        except LLMError as first:
+            if not getattr(self.camera, "supports_tools", False):
+                raise
+            try:  # công cụ cho model ở đây chỉ đọc dữ liệu nên chạy lại trên model dự phòng không có tác dụng phụ
+                return self.camera.run_tools(system, user, tools, execute, max_steps)
+            except LLMError as exc:
+                raise LLMError(f"{first}; dự phòng: {exc}") from exc
+
+    def see(self, system: str, prompt: str, image_url: str, json_mode: bool = True) -> LLMResult:
+        return self.camera.see(system, prompt, image_url, json_mode)
 
 
 class MockLLM(LLM):
@@ -430,6 +535,12 @@ def build_llm(provider: str | None = None, base_url: str | None = None,
     return llm
 
 
+def _claude(model: str, key: str) -> AnthropicLLM:
+    llm = AnthropicLLM(model, key, config.LLM_TIMEOUT, config.LLM_EFFORT, base_url=config.ANTHROPIC_BASE_URL)
+    llm.name = f"anthropic:{model}"
+    return llm
+
+
 def _build_llm(provider: str | None = None, base_url: str | None = None,
                api_key: str | None = None, model: str | None = None) -> LLM:
     prov = (provider or config.LLM_PROVIDER).lower()
@@ -437,10 +548,12 @@ def _build_llm(provider: str | None = None, base_url: str | None = None,
     key = api_key if api_key is not None else config.LLM_API_KEY
     mdl = model or config.LLM_MODEL
     if prov in ("anthropic", "claude"):
-        mdl = mdl if mdl.startswith("claude") else config.CLAUDE_DEFAULT_MODEL
-        llm = AnthropicLLM(mdl, key or config.ANTHROPIC_API_KEY, config.LLM_TIMEOUT, config.LLM_EFFORT)
-        llm.name = f"anthropic:{mdl}"
-        return llm
+        return _claude(mdl if mdl.startswith("claude") else config.CLAUDE_DEFAULT_MODEL, key or config.ANTHROPIC_API_KEY)
+    # CHAT_PROVIDER=anthropic: Claude trả lời khách, model GPT ở LLM_* giữ phần camera (đọc ảnh, thử đồ ảo)
+    if provider is None and config.CHAT_PROVIDER in ("anthropic", "claude") and prov in ("openai", "gemini", "groq", "openrouter") and key:
+        camera = OpenAICompatibleLLM(burl, key, mdl, config.LLM_TIMEOUT, config.LLM_FALLBACK_MODELS)
+        camera.name = f"{prov}:{mdl}"
+        return RoutedLLM(_claude(config.CHAT_MODEL, config.ANTHROPIC_API_KEY), camera)
     if prov in ("openai", "gemini", "groq", "openrouter") and key:
         llm = OpenAICompatibleLLM(burl, key, mdl, config.LLM_TIMEOUT, config.LLM_FALLBACK_MODELS)
         llm.name = f"{prov}:{mdl}"
@@ -453,4 +566,4 @@ def _build_llm(provider: str | None = None, base_url: str | None = None,
     return MockLLM()
 
 
-__all__ = ["LLM", "LLMResult", "LLMError", "MockLLM", "OpenAICompatibleLLM", "AnthropicLLM", "build_llm", "normalize"]
+__all__ = ["LLM", "LLMResult", "LLMError", "MockLLM", "OpenAICompatibleLLM", "AnthropicLLM", "RoutedLLM", "build_llm", "normalize"]

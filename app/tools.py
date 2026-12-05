@@ -305,7 +305,9 @@ class ToolRegistry:
         q_tokens = set(tokenize(query))
         scored = []
         for p in self.products:
-            p_tokens = set(tokenize(f"{p['name']} {p['category']} {' '.join(p.get('colors', []))}"))
+            # Bỏ chữ "Mùa" của tên bộ sưu tập để "mua áo" không khớp nhầm mọi món theo mùa
+            season = p.get("collection", "").replace("Mùa", "")
+            p_tokens = set(tokenize(f"{p['name']} {p['category']} {season} {' '.join(p.get('colors', []))}"))
             overlap = len(q_tokens & p_tokens)
             if overlap > 0 or normalize(query) in normalize(p["name"]):
                 scored.append((overlap, p))
