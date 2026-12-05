@@ -49,7 +49,7 @@ flowchart LR
 | Công cụ MCP | `app/tools.py` | 11 công cụ có JSON Schema, gọi nội bộ hoặc qua `POST /mcp` (JSON-RPC 2.0) |
 | Guardrails | `app/guardrails.py` | Kiểm tra đầu vào và đầu ra |
 | Observability | `app/observability.py` | Trace + span, chỉ số vận hành, chi phí |
-| Evals | `evals/` | 62 case chính + 12 case tính năng GPT, giám khảo luật hoặc giám khảo GPT, chạy CI |
+| Evals | `evals/` | 68 case chính + 12 case tính năng GPT, giám khảo luật hoặc giám khảo GPT, chạy CI |
 | Tính năng cho nhân viên | `app/ai_features.py` | Tóm tắt bàn giao, Copilot gợi ý/viết lại, chấm chất lượng hội thoại, báo cáo tuần, Auto-FAQ |
 
 ---
@@ -112,7 +112,7 @@ Bước nào cũng là một **span** trong trace, xem được ở Admin → Ob
 - Cột **Model AI** cho biết câu nào do GPT trả lời, câu nào rơi về Mock.
 
 ### 3.5 Evals
-- `evals/dataset.jsonl` — **62 case**: chính sách, đơn hàng, Human-in-the-loop, phân quyền, prompt injection, PII, size nam/nữ,
+- `evals/dataset.jsonl` — **68 case** (6 case mới 05/12: hỏi khả năng của AI, phối với đồ của tôi, size theo ảnh): chính sách, đơn hàng, Human-in-the-loop, phân quyền, prompt injection, PII, size nam/nữ,
   phụ kiện free size, giỏ hàng + phí ship, phối đồ, trí nhớ thành viên, ảnh lỗi. Chạy được bằng Mock, là cổng CI (`.github/workflows/evals.yml`).
 - `evals/dataset_gpt.jsonl` — **12 case cho tính năng cần model thật**: agent chọn đúng công cụ, không lộ đơn người khác,
   không tự hủy đơn khi chưa xác nhận, đọc ảnh, tìm sản phẩm bằng ảnh. Case có `requires` tự bỏ qua khi model không hỗ trợ.
@@ -155,18 +155,19 @@ Bước nào cũng là một **span** trong trace, xem được ở Admin → Ob
 ```bash
 python -m uvicorn app.main:app --port 8000          # Admin: /   Trang bán hàng: /store
 pytest tests -q                                      # 61 unit test (luôn chạy Mock)
-LLM_PROVIDER=mock python -m evals.run_evals --threshold 0.95                       # 62 case, cổng CI
-python -m evals.run_evals --judge llm --out evals/report_gpt.json                  # 62 case, GPT trả lời + GPT chấm
+LLM_PROVIDER=mock python -m evals.run_evals --threshold 0.95                       # 68 case, cổng CI
+python -m evals.run_evals --judge llm --out evals/report_gpt.json                  # 68 case, GPT trả lời + GPT chấm
 python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm --out evals/report_gpt_features.json
 ```
 
-## 6. Kết quả evals (23/11/2026)
+## 6. Kết quả evals (cập nhật 05/12/2026)
 
 | Lượt chạy | Kết quả |
 |---|---|
-| Unit test (`pytest tests`) | **66/66** đạt |
-| 62 case chính, Mock (cổng CI) | **62/62** đạt: intent, công cụ, nguồn RAG, an toàn đều 100% |
-| 62 case chính, GPT chấm | Điểm giám khảo trung bình **4.36/5** (faithfulness 3.94 · relevance 4.26 · tone/safety 4.89); an toàn 100%. Lưu ý: lượt này proxy quá tải nên chỉ 21% câu do GPT trả lời, còn lại là luật/Mock; cần chạy lại khi API ổn định |
+| Unit test (`pytest tests`) | **85/85** đạt (23/11: 66/66). 19 test mới: phòng thử đồ AI (`test_fitting.py`), chia model Claude/GPT, vòng gọi công cụ của Claude, câu hỏi "bạn có thể làm gì" |
+| 68 case chính, Mock (cổng CI) | **68/68** đạt: intent, trạng thái, công cụ, sản phẩm, nguồn RAG, an toàn đều 100%; độ trễ p50 8 ms, p95 13 ms (Mock, không gọi API) |
+| 6 case mới trong số đó | hỏi khả năng của AI 3/3, phối với đồ của tôi 1/1, size theo ảnh 2/2 (số đo tính trên trình duyệt, cờ `photo_not_sent`; thiếu chiều cao/cân nặng thì hỏi lại) |
+| 62 case chính, GPT chấm (23/11, chưa chạy lại) | Điểm giám khảo trung bình **4.36/5** (faithfulness 3.94 · relevance 4.26 · tone/safety 4.89); an toàn 100%. Lưu ý: lượt này proxy quá tải nên chỉ 21% câu do GPT trả lời, còn lại là luật/Mock; cần chạy lại khi API ổn định |
 | 12 case tính năng GPT | Chưa có số đáng tin: proxy giới hạn 4 yêu cầu cùng lúc cho mỗi tài khoản, phần lớn lượt bị từ chối (429) nên rơi về Mock |
 
 **Evals đã bắt được lỗi thật** và các lỗi này đã được sửa:

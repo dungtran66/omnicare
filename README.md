@@ -87,7 +87,7 @@ Muốn dùng model thật thì xem mục 4.
 | **RAG + MCP tools** | `app/rag.py`, `app/tools.py` | Tìm tài liệu bằng 3 lớp (từ khóa BM25, vector, xếp hạng lại). Nạp được PDF, Word, Excel, CSV, Markdown. 11 công cụ (tra đơn, tồn kho, hủy đơn, hoàn tiền…), gọi được từ ngoài qua chuẩn MCP tại `POST /mcp` |
 | **Guardrails** | `app/guardrails.py` | Chặn lệnh lừa AI (prompt injection), che số điện thoại/email/số thẻ, xử lý lời lẽ thô tục, kéo về chủ đề mua sắm. Ở đầu ra: chặn lộ prompt, cam kết sai chính sách, con số không có căn cứ, giá sai so với danh mục |
 | **Observability** | `app/observability.py` | Ghi trace và các bước con vào SQLite; tính độ trễ p50/p95, tỉ lệ xử lý, token, chi phí theo từng model, điểm hài lòng |
-| **Evals** | `evals/` | 62 tình huống kiểm thử chính + 12 tình huống cần model thật; chấm bằng luật hoặc để GPT làm giám khảo (thang 5 điểm) |
+| **Evals** | `evals/` | 68 tình huống kiểm thử chính + 12 tình huống cần model thật; chấm bằng luật hoặc để GPT làm giám khảo (thang 5 điểm) |
 
 Hủy đơn, hoàn tiền, đổi địa chỉ **không bao giờ để model tự làm**: model chỉ được dùng các công cụ chỉ đọc, các thao tác thay đổi dữ liệu luôn cần khách xác nhận.
 
@@ -115,15 +115,16 @@ Nếu model lỗi, hết lượt hoặc thiếu khóa, agent tự rơi về Mock
 
 ```bash
 pytest tests -q                                                       # 66 unit test, luôn chạy Mock, không tốn API
-python -m evals.run_evals --threshold 0.95                            # 62 tình huống, chấm bằng luật (cổng CI)
+python -m evals.run_evals --threshold 0.95                            # 68 tình huống, chấm bằng luật (cổng CI)
 python -m evals.run_evals --judge llm --delay 2                       # như trên nhưng GPT trả lời và GPT chấm
 python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm   # 12 tình huống tính năng GPT (đọc ảnh, tự gọi công cụ…)
 ```
 
-Kết quả gần nhất (23/11/2026): 66/66 unit test, 62/62 tình huống Mock đạt. GPT chấm trung bình 4.36/5, nhưng lượt đó API quá tải
+Kết quả gần nhất (05/12/2026): 85/85 unit test, 68/68 tình huống Mock đạt (có 6 tình huống mới cho phòng thử đồ AI và câu hỏi về khả năng của AI).
+Lượt GPT chấm gần nhất (23/11/2026) được trung bình 4.36/5, nhưng lượt đó API quá tải
 nên chỉ khoảng 21% câu do GPT trả lời; cần chạy lại khi API ổn định. Chi tiết ở `docs/ARCHITECTURE.md` mục 6.
 
-GitHub Actions (`.github/workflows/evals.yml`) chạy unit test và 62 tình huống Mock ở mỗi lần push.
+GitHub Actions (`.github/workflows/evals.yml`) chạy unit test và 68 tình huống Mock ở mỗi lần push.
 
 ---
 

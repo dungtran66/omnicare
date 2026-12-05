@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniCare cập nhật 05/12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product changelog for classmates and the thesis committee
+   IDEA a release note printed for a shop's staff room: what changed, for whom
+   PICTURE the model-routing diagram (customer chat → Claude, camera → GPT) plus before/after figures
+   COLOUR white, ink #0b0b10, signal green #00a862 band, mist #eafaf2; night #07130d
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT headline full width, green band of figures, routing diagram full width, then sections by audience */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#4b5563,#9fb5a8);--green:#00a862;--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#dfe5e2,#1d3a2b);--card:light-dark(#ffffff,#0b1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px}
+.lede{font-size:18px;color:var(--mute);max-width:62ch;margin-top:14px}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+.meta a{color:inherit}
+.figs{background:var(--green);color:#03140b}
+.figs .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:18px 28px}
+.fig1 b{display:block;font:700 clamp(34px,4.6vw,52px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fig1 b s{font-size:.5em;opacity:.65;text-decoration-thickness:2px;margin-right:6px}
+.fig1 span{font-size:15px;font-weight:600}
+.route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:0;align-items:stretch;margin-top:8px}
+.node{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.node small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+.node ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.hub{background:var(--mist);border-color:var(--green)}
+.pipe{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 10px}
+.arrow{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.arrow:before{content:"";flex:1;height:3px;background:var(--green);border-radius:2px}
+.arrow:after{content:"";border:7px solid transparent;border-left:10px solid var(--green);margin-left:-8px}
+.arrow.gpt:before{background:var(--ink);opacity:.55}.arrow.gpt:after{border-left-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.stackn{display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.sec{border-top:1px solid var(--line);padding-top:18px}
+.sec ul{margin:0;padding-left:20px}
+.sec li{margin-bottom:8px}
+.sec li b{font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--mist);color:var(--ink);margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;width:22%}
+.new{color:var(--green);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
+.links a:first-child{background:var(--green);border-color:var(--green);color:#03140b}
+.links a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr)}.pipe{flex-direction:row;padding:12px 0}.arrow{flex:1;flex-direction:column;gap:4px}.arrow:before{width:3px;height:22px;flex:none}.arrow:after{border:7px solid transparent;border-top:10px solid var(--green);margin:-8px 0 0}.arrow.gpt:after{border-left-color:transparent;border-top-color:color-mix(in srgb,var(--ink) 55%,transparent)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;width:auto}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>OmniCare cập nhật 05/12/2026: phòng thử đồ AI, chia việc cho 2 model, mở web là phiên mới</h1>
+  <p class="lede">So với bản trước (23/11/2026), trợ lý AI của shop NORIVA nay biết tư vấn qua camera, trả lời khách bằng Claude, và mỗi lần mở trang bán hàng hay trang quản trị đều bắt đầu sạch sẽ.</p>
+  <p class="meta">Bản trước: commit 0875d49 · Bản mới: 0725b50 và de1fd81 · Đang chạy trên Render</p>
+</div></header>
+
+<section class="band figs" aria-label="Con số chính"><div class="wrap">
+  <div class="fig1"><b><s>8</s>45</b><span>sản phẩm trong danh mục, có 2 bộ sưu tập theo mùa</span></div>
+  <div class="fig1"><b>3</b><span>tính năng mới dùng camera</span></div>
+  <div class="fig1"><b>2</b><span>model AI làm việc cùng nhau</span></div>
+  <div class="fig1"><b><s>66</s>85</b><span>unit test, tất cả đều đạt</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Mỗi model làm phần việc nó giỏi nhất</h2>
+  <p style="color:var(--mute);max-width:70ch">Vẫn là một agent duy nhất, chỉ chia việc cho 2 model. Nếu model chính lỗi, agent chuyển sang model còn lại, rồi tới chế độ trả lời theo luật, nên khách luôn nhận được câu trả lời.</p>
+  <div class="route">
+    <div class="node hub"><small>Điểm vào</small><h3>OmniCare Agent</h3>
+      <ul><li>Lọc đầu vào, ẩn thông tin cá nhân</li><li>Phân loại ý định</li><li>Gọi công cụ, tra tài liệu</li><li>Kiểm tra câu trả lời trước khi gửi</li></ul></div>
+    <div class="pipe"><span class="arrow">Chat, Copilot, báo cáo</span><span class="arrow gpt">Đọc ảnh, tạo ảnh</span></div>
+    <div class="stackn">
+      <div class="node"><small>Trả lời khách</small><h3>Claude Opus 5.5</h3><p style="font-size:15px;margin:0">Tư vấn, tra đơn, tự gọi công cụ, gợi ý cho nhân viên, báo cáo tuần</p></div>
+      <div class="node"><small>Camera và ảnh</small><h3>Claude Sonnet 5 + GPT</h3><p style="font-size:15px;margin:0">Sonnet đọc ảnh trước vì nhanh hơn; GPT dự phòng và tạo ảnh thử đồ ảo</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div class="sec"><span class="tag">Khách mua hàng</span><h2>Phòng thử đồ AI</h2>
+    <ul>
+      <li><b>Phối với đồ của tôi:</b> chụp món đồ đang có, AI chọn 2–3 món trong shop để phối thành bộ.</li>
+      <li><b>Chọn size theo ảnh:</b> nhập chiều cao, cân nặng rồi chụp dáng người. Trình duyệt tự đo vai, hông, nên ảnh không gửi lên máy chủ.</li>
+      <li><b>Thử đồ ảo:</b> AI ghép sản phẩm lên ảnh khách, chọn thử áo, quần hoặc cả bộ. Ảnh tạo xong sau khoảng 1–3 phút.</li>
+      <li>Camera có khung bóng người, kiểm tra độ sáng và tư thế, tự đếm 3-2-1. Máy không có camera thì tải ảnh lên.</li>
+    </ul></div>
+  <div class="sec"><span class="tag">Khách mua hàng</span><h2>Cửa hàng và khung chat</h2>
+    <ul>
+      <li>Danh mục tăng từ 8 lên 45 sản phẩm, có bộ sưu tập Mùa Đông 2026 và Mùa Xuân 2027, lọc theo loại và theo mùa.</li>
+      <li>Khung chat kéo đi bằng chuột, phóng to được, bấm vào ảnh để xem lớn.</li>
+      <li>Hỏi "bạn có thể làm gì" thì AI liệt kê đúng những việc nó làm được, không còn trả lời lạc đề.</li>
+      <li><b>Mở trang là phiên mới:</b> đăng xuất, giỏ khách vãng lai trống, chat bắt đầu lại.</li>
+    </ul></div>
+  <div class="sec"><span class="tag">Nhân viên CSKH</span><h2>Trang quản trị</h2>
+    <ul>
+      <li><b>Mỗi lần mở phải đăng nhập lại;</b> danh sách chỉ hiện khách nhắn sau lúc đăng nhập. Hội thoại cũ không mất: khách nhắn tiếp là box hiện lại, đủ lịch sử.</li>
+      <li>Đóng hội thoại bằng 1 lần bấm, có nút Hoàn tác trong 5 giây.</li>
+      <li>Nhãn tiếng Việt cho các ý định mới (tìm theo ảnh, phối đồ, size theo ảnh, thử đồ ảo), có dấu hiệu cho tin số đo dáng người.</li>
+    </ul></div>
+  <div class="sec"><span class="tag">Kỹ thuật</span><h2>Triển khai và tài liệu</h2>
+    <ul>
+      <li>Biến môi trường mới trong render.yaml: Render tự áp dụng khi triển khai, không cần thêm khóa mới.</li>
+      <li>19 unit test và 6 tình huống evals mới cho camera, cách chia model, vòng gọi công cụ của Claude và câu hỏi về khả năng của AI.</li>
+      <li>Sơ đồ hệ thống, sơ đồ hoạt động, so sánh agent với chatbot, sơ đồ guardrail trong thư mục docs/.</li>
+    </ul></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Kết quả kiểm thử: 85/85 unit test và 68/68 tình huống evals đều đạt</h2>
+  <p style="color:var(--mute);max-width:70ch">Chạy ngày 05/12/2026 ở chế độ Mock (không gọi API, giống GitHub Actions chạy mỗi lần push). Chế độ này kiểm tra logic của agent: ý định, công cụ, phân quyền, guardrail, tài liệu RAG.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Bộ kiểm thử</th><th>Kết quả</th><th>Nội dung</th></tr></thead>
+    <tbody>
+      <tr><td>Unit test</td><td class="new">85/85</td><td>19 test mới: phòng thử đồ (đo dáng, chọn size, phối đồ, thử đồ ảo chạy nền, giới hạn lượt), chia model Claude/GPT và chuyển model khi lỗi, vòng gọi công cụ của Claude</td></tr>
+      <tr><td>Evals: hỏi khả năng AI</td><td class="new">3/3</td><td>"Bạn có thể làm gì", "Bạn là ai" được trả lời đúng; "làm gì khi áo bị phai màu" vẫn tra chính sách bảo hành</td></tr>
+      <tr><td>Evals: phối với đồ của tôi</td><td class="new">1/1</td><td>Gợi ý ít nhất 2 món có trong danh mục</td></tr>
+      <tr><td>Evals: size theo ảnh</td><td class="new">2/2</td><td>Có số đo thì gợi ý size XL kèm thẻ sản phẩm, ảnh không gửi lên máy chủ; thiếu chiều cao, cân nặng thì hỏi lại</td></tr>
+      <tr><td>Evals: 62 tình huống cũ</td><td class="new">62/62</td><td>Chính sách, đơn hàng, xác nhận trước khi hủy/đổi/hoàn, phân quyền, chặn prompt injection, ẩn thông tin cá nhân, giỏ hàng, trí nhớ</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Độ chính xác ý định, công cụ, nguồn tài liệu và an toàn đều 100%. Lượt chấm bằng model thật gần nhất vẫn là ngày 23/11 (4,36/5); chưa chạy lại với Claude.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Trước và sau</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Phần</th><th>Bản 23/11</th><th>Bản 05/12</th></tr></thead>
+    <tbody>
+      <tr><td>Model trả lời khách</td><td>GPT (gpt-6-luna)</td><td class="new">Claude Opus 5.5, GPT dự phòng</td></tr>
+      <tr><td>Đọc ảnh</td><td>Ảnh lỗi sản phẩm, tìm theo ảnh</td><td class="new">Thêm phối đồ, đo size, thử đồ ảo</td></tr>
+      <tr><td>Danh mục</td><td>8 sản phẩm</td><td class="new">45 sản phẩm, 2 bộ theo mùa</td></tr>
+      <tr><td>Mở lại trang bán hàng</td><td>Giữ đăng nhập, giỏ và chat cũ</td><td class="new">Phiên mới, đăng xuất, giỏ khách trống</td></tr>
+      <tr><td>Mở lại trang quản trị</td><td>Giữ đăng nhập 12 giờ, hiện mọi hội thoại thành viên</td><td class="new">Đăng nhập lại, chỉ hiện khách nhắn sau lúc đăng nhập</td></tr>
+      <tr><td>Đóng hội thoại</td><td>Không có hoàn tác</td><td class="new">1 lần bấm, Hoàn tác 5 giây</td></tr>
+      <tr><td>Unit test</td><td>66/66 đạt</td><td class="new">85/85 đạt</td></tr>
+      <tr><td>Tình huống evals</td><td>62/62 đạt</td><td class="new">68/68 đạt</td></tr>
+    </tbody>
+  </table></div>
+  <div class="links">
+    <a href="https://omnicare-ai-agent.onrender.com/store">Mở trang bán hàng</a>
+    <a href="https://github.com/dungtran66/omnicare">Mã nguồn trên GitHub</a>
+  </div>
+  <p class="note">Bản miễn phí trên Render ngủ khi không có người dùng, nên lần mở đầu có thể mất 30–60 giây. Camera chỉ chạy trên HTTPS hoặc localhost.</p>
+</div></section>
+</body>
+</html>

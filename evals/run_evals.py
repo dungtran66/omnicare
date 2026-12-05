@@ -42,9 +42,18 @@ IMG_DIR = ROOT / "app" / "static" / "img"
 
 
 def _image(spec: dict | None) -> dict | None:
-    """Ảnh cho case: file thật (data URL JPEG), ảnh SVG demo (luật cũ đọc), hoặc ảnh trơn một màu."""
+    """Ảnh cho case + chế độ phòng thử đồ: mode (wardrobe/body_size), body_metrics (số đo trình duyệt tự tính
+    bằng MediaPipe, khi đó không có ảnh: metrics_only), product_id."""
     if not spec:
         return None
+    extra = {k: spec[k] for k in ("mode", "body_metrics", "product_id") if k in spec}
+    if spec.get("metrics_only"):
+        return {"name": spec.get("name", "Số đo dáng người"), **extra}
+    return {**_image_base(spec), **extra}
+
+
+def _image_base(spec: dict) -> dict:
+    """Ảnh cho case: file thật (data URL JPEG), ảnh SVG demo (luật cũ đọc), hoặc ảnh trơn một màu."""
     import base64
 
     if spec.get("file"):
