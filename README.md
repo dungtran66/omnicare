@@ -196,6 +196,31 @@ Admin → Kênh kết nối → Website tạo sẵn mã theo cấu hình; xem th
 - Ảnh trong thẻ sản phẩm lấy từ trường `image` trong `products.json` (nếu có), không thì dùng `/img/<mã sản phẩm>.jpg`.
 - Giới hạn website được nhúng bằng biến `WIDGET_ORIGINS` (danh sách phẩy, vd `https://shopabc.vn`); mặc định cho phép mọi website.
 
+### Cài OmniCare cho một shop khác (từ đầu tới cuối)
+
+Logic AI nằm trong code, còn mọi thứ riêng của shop nằm trong một thư mục dữ liệu, nên thêm shop không cần sửa code agent.
+
+1. **Tạo dữ liệu shop.** Chép `shops/_template` thành `shops/<id>/` (vd `shops/mypham/`), rồi sửa:
+
+   | File | Nội dung |
+   |---|---|
+   | `shop.json` | Tên, mô tả, ngưỡng freeship, `size_advice` (shop quần áo), từ khóa sản phẩm và lỗi, từ đồng nghĩa cho RAG, màu và logo trang `/shop` |
+   | `products.json` | Sản phẩm, giá, tồn kho theo size hoặc phiên bản, ảnh |
+   | `orders.json` | Đơn hàng (bản demo dùng dữ liệu mẫu) |
+   | `kb/*.md` | Chính sách đổi trả, vận chuyển, bảo hành… mỗi mục bắt đầu bằng `## `; cũng có thể tải PDF/Word/Excel lên ở trang Knowledge Base |
+
+   Chi tiết từng trường: `shops/README.md`. Shop mẫu thứ hai để tham khảo: `shops/techzone/` (điện tử).
+2. **Chạy thử ở máy:** đặt `SHOP=<id>` trong `.env` rồi chạy server, mở `/shop` và trang Admin.
+3. **Mỗi shop một server.** Trên Render: New → Web Service từ cùng repo (Docker), đặt các biến như trong `render.yaml`, thêm `SHOP=<id>`, `LLM_API_KEY` và `ADMIN_PASSWORD` riêng. Mỗi shop có cơ sở dữ liệu riêng (`omnicare_traces_<id>.db`), hội thoại và đơn hàng không lẫn nhau.
+4. **Đưa chat lên website của shop:** dán mã widget ở mục trên (lấy từ Admin → Kênh kết nối → Website của server đó) và đặt `WIDGET_ORIGINS` bằng tên miền của shop. Shop chưa có website thì dùng luôn trang `/shop`.
+5. **Nhân viên shop** đăng nhập trang Admin của server đó để xem hội thoại, tiếp quản, đọc báo cáo; đổi hoặc thêm tài khoản bằng `python -m app.auth set <user> <pass>`.
+
+**Khi dùng với shop thật (bản này là demo) còn phải làm:**
+- **Nối đơn hàng thật:** các công cụ trong `app/tools.py` (`get_order_status`, `cancel_order`, `update_shipping_address`, `request_refund`, `check_inventory`) đang đọc `orders.json`/`products.json`; thay phần đọc file bằng lời gọi API của hệ thống bán hàng (Haravan, Sapo, Shopify, KiotViet…). Agent, guardrail và bước hỏi xác nhận trước khi hủy/đổi/hoàn giữ nguyên.
+- **Nối đăng nhập khách:** trang demo lưu tài khoản trên trình duyệt. Website thật gửi `customer` = `{type:"member", member_id, name, phone, order_ids}` lấy từ hệ thống đăng nhập của shop, để agent biết đơn nào thuộc về khách.
+- **Phòng thử đồ AI** chỉ bật cho shop quần áo (`size_advice: true`); thử đồ ảo cần ảnh sản phẩm rõ (`static/img/<id>.jpg` hoặc trường `img`).
+- **Dữ liệu lâu dài:** gói Render miễn phí xóa ổ đĩa khi triển khai lại; shop thật nên dùng ổ đĩa lưu trữ (`TRACE_DB` trỏ vào đó) hoặc gói trả phí.
+
 ---
 
 ## 8. Lưu ý bảo mật

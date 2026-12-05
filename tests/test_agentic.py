@@ -203,6 +203,17 @@ def test_routed_llm_falls_back_to_gpt_when_claude_fails():
     assert r.run_tools("s", "u", [], lambda n, a: {}).model == "gpt"
 
 
+def test_chat_provider_openai_calls_claude_through_proxy(monkeypatch):
+    """CHAT_PROVIDER=openai: Claude gọi kiểu OpenAI qua cùng proxy với GPT (khi proxy không mở /v1/messages)."""
+    from app.llm import OpenAICompatibleLLM, _build_llm
+    for k, v in {"LLM_PROVIDER": "openai", "LLM_BASE_URL": "https://proxy.test/v1", "LLM_API_KEY": "k",
+                 "LLM_MODEL": "gpt-x", "CHAT_PROVIDER": "openai", "CHAT_MODEL": "claude-opus-5-5"}.items():
+        monkeypatch.setattr(config, k, v)
+    r = _build_llm()
+    assert isinstance(r, RoutedLLM) and isinstance(r.chat, OpenAICompatibleLLM)
+    assert r.chat.model == "claude-opus-5-5" and r.chat.base_url == "https://proxy.test/v1"
+    assert r.camera.model == "gpt-x"
+
 def test_anthropic_run_tools_loop_converts_tools(monkeypatch):
     from types import SimpleNamespace as NS
     from app.llm import AnthropicLLM

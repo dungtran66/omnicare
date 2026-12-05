@@ -44,8 +44,9 @@ ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "")
 # Claude đi qua cùng proxy với GPT (vd codex.fosta.app) mà chưa đặt ANTHROPIC_API_KEY -> dùng chung LLM_API_KEY
 if not ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL and urlparse(ANTHROPIC_BASE_URL).hostname == urlparse(LLM_BASE_URL).hostname:
     ANTHROPIC_API_KEY = LLM_API_KEY
-# Chia model: CHAT_PROVIDER=anthropic -> Claude (CHAT_MODEL) trả lời khách, còn LLM_PROVIDER/LLM_MODEL (GPT)
-# giữ các tính năng camera. Để trống = một model cho mọi việc như trước.
+# Chia model: CHAT_PROVIDER=anthropic -> Claude (CHAT_MODEL) trả lời khách qua API kiểu Anthropic (ANTHROPIC_*);
+# CHAT_PROVIDER=openai -> vẫn CHAT_MODEL nhưng gọi kiểu OpenAI qua LLM_BASE_URL/LLM_API_KEY (proxy như codex.fosta.app).
+# LLM_PROVIDER/LLM_MODEL (GPT) giữ các tính năng camera. Để trống = một model cho mọi việc như trước.
 CHAT_PROVIDER = os.getenv("CHAT_PROVIDER", "").lower()
 CHAT_MODEL = os.getenv("CHAT_MODEL", "claude-opus-5-5")
 

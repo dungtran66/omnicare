@@ -18,9 +18,9 @@ services:
         value: "25"
       - key: LLM_PRIMARY_TIMEOUT
         value: "10"
-      # Claude trả lời khách (qua cùng proxy, dùng chung LLM_API_KEY); GPT ở trên giữ camera, thử đồ ảo
+      # Claude trả lời khách (gọi kiểu OpenAI qua cùng proxy, dùng chung LLM_API_KEY); GPT ở trên giữ camera, thử đồ ảo
       - key: CHAT_PROVIDER
-        value: anthropic
+        value: openai
       - key: CHAT_MODEL
         value: claude-opus-5-5
       - key: ANTHROPIC_BASE_URL

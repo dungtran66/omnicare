@@ -550,10 +550,17 @@ def _build_llm(provider: str | None = None, base_url: str | None = None,
     if prov in ("anthropic", "claude"):
         return _claude(mdl if mdl.startswith("claude") else config.CLAUDE_DEFAULT_MODEL, key or config.ANTHROPIC_API_KEY)
     # CHAT_PROVIDER=anthropic: Claude trả lời khách, model GPT ở LLM_* giữ phần camera (đọc ảnh, thử đồ ảo)
-    if provider is None and config.CHAT_PROVIDER in ("anthropic", "claude") and prov in ("openai", "gemini", "groq", "openrouter") and key:
+    # CHAT_PROVIDER=openai: vẫn là Claude (CHAT_MODEL) nhưng gọi theo định dạng OpenAI /chat/completions qua cùng
+    # proxy với GPT (LLM_BASE_URL, LLM_API_KEY) — dùng khi proxy không mở API kiểu Anthropic /v1/messages.
+    if provider is None and config.CHAT_PROVIDER in ("anthropic", "claude", "openai") and prov in ("openai", "gemini", "groq", "openrouter") and key:
         camera = OpenAICompatibleLLM(burl, key, mdl, config.LLM_TIMEOUT, config.LLM_FALLBACK_MODELS)
         camera.name = f"{prov}:{mdl}"
-        return RoutedLLM(_claude(config.CHAT_MODEL, config.ANTHROPIC_API_KEY), camera)
+        if config.CHAT_PROVIDER == "openai":
+            chat = OpenAICompatibleLLM(burl, key, config.CHAT_MODEL, config.LLM_TIMEOUT, [])
+            chat.name = f"{prov}:{config.CHAT_MODEL}"
+        else:
+            chat = _claude(config.CHAT_MODEL, config.ANTHROPIC_API_KEY)
+        return RoutedLLM(chat, camera)
     if prov in ("openai", "gemini", "groq", "openrouter") and key:
         llm = OpenAICompatibleLLM(burl, key, mdl, config.LLM_TIMEOUT, config.LLM_FALLBACK_MODELS)
         llm.name = f"{prov}:{mdl}"
