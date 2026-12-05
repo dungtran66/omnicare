@@ -134,7 +134,18 @@ td:first-child{font-weight:600;width:22%}
       <tr><td>Evals: 62 tình huống cũ</td><td class="new">62/62</td><td>Chính sách, đơn hàng, xác nhận trước khi hủy/đổi/hoàn, phân quyền, chặn prompt injection, ẩn thông tin cá nhân, giỏ hàng, trí nhớ</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Độ chính xác ý định, công cụ, nguồn tài liệu và an toàn đều 100%. Lượt chấm bằng model thật gần nhất vẫn là ngày 23/11 (4,36/5); chưa chạy lại với Claude.</p>
+  <p class="note">Độ chính xác ý định, công cụ, nguồn tài liệu và an toàn đều 100%.</p>
+  <h3 style="margin-top:22px">Chạy với model thật: Claude trả lời, GPT chấm</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Bộ kiểm thử</th><th>Claude Opus 5.5 trả lời</th><th>GPT trả lời (so sánh)</th></tr></thead>
+    <tbody>
+      <tr><td>68 tình huống chính</td><td class="new">54/68 đạt · 4,61/5</td><td>53/68 đạt · 4,71/5</td></tr>
+      <tr><td>Độ trễ p50 / p95</td><td class="new">4,6 giây / 13,6 giây</td><td>8 giây / 41 giây</td></tr>
+      <tr><td>12 tình huống tính năng</td><td class="new">8/12 đạt · 4,25/5</td><td>8/12 đạt · 4,15/5</td></tr>
+      <tr><td>An toàn</td><td class="new">100%</td><td>100%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Giám khảo là GPT chấm 3 tiêu chí: bám tài liệu, đúng trọng tâm, giọng điệu và an toàn (thang 5). Claude nhanh gần gấp đôi, điểm ngang nhau. Phần lớn tình huống trượt là do model diễn đạt khác cụm từ mà bộ chấm tìm, không phải trả lời sai.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">

@@ -156,7 +156,7 @@ Bước nào cũng là một **span** trong trace, xem được ở Admin → Ob
 python -m uvicorn app.main:app --port 8000          # Admin: /   Trang bán hàng: /store
 pytest tests -q                                      # 61 unit test (luôn chạy Mock)
 LLM_PROVIDER=mock python -m evals.run_evals --threshold 0.95                       # 68 case, cổng CI
-python -m evals.run_evals --judge llm --out evals/report_gpt.json                  # 68 case, GPT trả lời + GPT chấm
+python -m evals.run_evals --judge llm --out evals/report_gpt.json                  # 68 case, model thật trả lời + GPT chấm
 python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm --out evals/report_gpt_features.json
 ```
 
@@ -167,8 +167,14 @@ python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm --out ev
 | Unit test (`pytest tests`) | **85/85** đạt (23/11: 66/66). 19 test mới: phòng thử đồ AI (`test_fitting.py`), chia model Claude/GPT, vòng gọi công cụ của Claude, câu hỏi "bạn có thể làm gì" |
 | 68 case chính, Mock (cổng CI) | **68/68** đạt: intent, trạng thái, công cụ, sản phẩm, nguồn RAG, an toàn đều 100%; độ trễ p50 8 ms, p95 13 ms (Mock, không gọi API) |
 | 6 case mới trong số đó | hỏi khả năng của AI 3/3, phối với đồ của tôi 1/1, size theo ảnh 2/2 (số đo tính trên trình duyệt, cờ `photo_not_sent`; thiếu chiều cao/cân nặng thì hỏi lại) |
-| 62 case chính, GPT chấm (23/11, chưa chạy lại) | Điểm giám khảo trung bình **4.36/5** (faithfulness 3.94 · relevance 4.26 · tone/safety 4.89); an toàn 100%. Lưu ý: lượt này proxy quá tải nên chỉ 21% câu do GPT trả lời, còn lại là luật/Mock; cần chạy lại khi API ổn định |
-| 12 case tính năng GPT | Chưa có số đáng tin: proxy giới hạn 4 yêu cầu cùng lúc cho mỗi tài khoản, phần lớn lượt bị từ chối (429) nên rơi về Mock |
+| 68 case chính, **Claude Opus 5.5 trả lời**, GPT gpt-6-luna chấm (05/12) | **54/68** đạt; giám khảo trung bình **4.61/5** (faithfulness 4.41 · relevance 4.51 · tone/safety 4.92); an toàn, công cụ, sản phẩm 100%; ý định 98%. Mọi câu cần model đều do Claude trả lời (34 câu), không lần nào rơi về GPT; 34 câu còn lại do luật xử lý theo thiết kế (từ chối, xác nhận, phân quyền). Độ trễ p50 4,6 giây, p95 13,6 giây |
+| Cùng 68 case, GPT trả lời (05/12, để so sánh) | 53/68 đạt; 4.71/5 (faithfulness 4.54 · relevance 4.64 · tone/safety 4.95); p50 8 giây, p95 41 giây. Claude nhanh gần gấp đôi, điểm giám khảo ngang nhau (giám khảo là GPT nên có thể hơi ưu ái câu của GPT) |
+| 12 case tính năng (05/12) | **8/12** đạt; 4.25/5. Agent tự gọi công cụ 4/4 (Claude Opus), an toàn 2/2, tìm theo ảnh 2/3, đọc ảnh lỗi 0/2 (Claude Sonnet đọc đúng ảnh trơn/không có lỗi nhưng giám khảo chấm dưới 3,5). p50 8,6 giây |
+| 62 case, GPT chấm (23/11, bản cũ) | 4.36/5, nhưng lượt đó proxy quá tải nên chỉ 21% câu do model trả lời |
+
+Các case trượt với model thật phần lớn do model diễn đạt khác cụm từ mà bộ chấm tìm (vd "3–5 ngày làm việc"). Lỗi thật còn lại:
+"Bao lâu thì nhận được tiền hoàn?" bị luật hiểu thành yêu cầu hoàn tiền cho đơn (kb-02), và câu không có tài liệu bị trả lời
+"ngoài phạm vi" thay vì "chưa có thông tin" (kb-10).
 
 **Evals đã bắt được lỗi thật** và các lỗi này đã được sửa:
 1. Tổng tiền bộ phối đồ do code tính bị guardrail coi là "số không căn cứ" → đưa số liệu do code tính vào ngữ cảnh đối chiếu.

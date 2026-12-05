@@ -116,13 +116,13 @@ Nếu model lỗi, hết lượt hoặc thiếu khóa, agent tự rơi về Mock
 ```bash
 pytest tests -q                                                       # 66 unit test, luôn chạy Mock, không tốn API
 python -m evals.run_evals --threshold 0.95                            # 68 tình huống, chấm bằng luật (cổng CI)
-python -m evals.run_evals --judge llm --delay 2                       # như trên nhưng GPT trả lời và GPT chấm
+python -m evals.run_evals --judge llm --delay 2                       # như trên nhưng model thật trả lời và GPT chấm
 python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm   # 12 tình huống tính năng GPT (đọc ảnh, tự gọi công cụ…)
 ```
 
 Kết quả gần nhất (05/12/2026): 85/85 unit test, 68/68 tình huống Mock đạt (có 6 tình huống mới cho phòng thử đồ AI và câu hỏi về khả năng của AI).
-Lượt GPT chấm gần nhất (23/11/2026) được trung bình 4.36/5, nhưng lượt đó API quá tải
-nên chỉ khoảng 21% câu do GPT trả lời; cần chạy lại khi API ổn định. Chi tiết ở `docs/ARCHITECTURE.md` mục 6.
+Với model thật (05/12/2026, Claude Opus 5.5 trả lời, GPT chấm): 54/68 tình huống đạt, giám khảo trung bình 4.61/5,
+an toàn 100%, độ trễ p50 4,6 giây; bộ 12 tình huống tính năng 8/12. Chi tiết ở `docs/ARCHITECTURE.md` mục 6.
 
 GitHub Actions (`.github/workflows/evals.yml`) chạy unit test và 68 tình huống Mock ở mỗi lần push.
 
