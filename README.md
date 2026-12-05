@@ -120,7 +120,7 @@ python -m evals.run_evals --judge llm --delay 2                       # như tr�
 python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm   # 12 tình huống tính năng GPT (đọc ảnh, tự gọi công cụ…)
 ```
 
-Kết quả gần nhất (05/12/2026): 85/85 unit test, 68/68 tình huống Mock đạt (có 6 tình huống mới cho phòng thử đồ AI và câu hỏi về khả năng của AI).
+Kết quả gần nhất (05/12/2026): 87/87 unit test, 68/68 tình huống Mock đạt (có 6 tình huống mới cho phòng thử đồ AI và câu hỏi về khả năng của AI).
 Với model thật (05/12/2026, Claude Opus 5.5 trả lời, GPT chấm): 54/68 tình huống đạt, giám khảo trung bình 4.61/5,
 an toàn 100%, độ trễ p50 4,6 giây; bộ 12 tình huống tính năng 8/12. Chi tiết ở `docs/ARCHITECTURE.md` mục 6.
 

@@ -106,7 +106,7 @@ Chuyển sang cửa sổ Admin.
    pytest tests -q
    python -m evals.run_evals --threshold 0.95
    ```
-   85 test và 68 tình huống đều đạt (bản Mock, không tốn API). Mở tab **Actions** trên GitHub để thấy CI tự chạy các bước này ở mỗi lần push.
+   87 test và 68 tình huống đều đạt (bản Mock, không tốn API). Mở tab **Actions** trên GitHub để thấy CI tự chạy các bước này ở mỗi lần push.
 4. Mở mục 6 của `ARCHITECTURE.md`: điểm giám khảo GPT và 4 lỗi thật mà evals đã bắt được.
 
 > Kết: "OmniCare để AI xử lý phần lớn câu hỏi. Các thao tác có rủi ro luôn qua xác nhận, phân quyền và guardrail,

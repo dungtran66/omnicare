@@ -75,7 +75,7 @@ td:first-child{font-weight:600;width:22%}
   <div class="fig1"><b><s>8</s>45</b><span>sản phẩm trong danh mục, có 2 bộ sưu tập theo mùa</span></div>
   <div class="fig1"><b>3</b><span>tính năng mới dùng camera</span></div>
   <div class="fig1"><b>2</b><span>model AI làm việc cùng nhau</span></div>
-  <div class="fig1"><b><s>66</s>85</b><span>unit test, tất cả đều đạt</span></div>
+  <div class="fig1"><b><s>66</s>87</b><span>unit test, tất cả đều đạt</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -116,18 +116,18 @@ td:first-child{font-weight:600;width:22%}
   <div class="sec"><span class="tag">Kỹ thuật</span><h2>Triển khai và tài liệu</h2>
     <ul>
       <li>Biến môi trường mới trong render.yaml: Render tự áp dụng khi triển khai, không cần thêm khóa mới.</li>
-      <li>19 unit test và 6 tình huống evals mới cho camera, cách chia model, vòng gọi công cụ của Claude và câu hỏi về khả năng của AI.</li>
+      <li>21 unit test và 6 tình huống evals mới cho camera, cách chia model, vòng gọi công cụ của Claude và câu hỏi về khả năng của AI.</li>
       <li>Sơ đồ hệ thống, sơ đồ hoạt động, so sánh agent với chatbot, sơ đồ guardrail trong thư mục docs/.</li>
     </ul></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Kết quả kiểm thử: 85/85 unit test và 68/68 tình huống evals đều đạt</h2>
+  <h2>Kết quả kiểm thử: 87/87 unit test và 68/68 tình huống evals đều đạt</h2>
   <p style="color:var(--mute);max-width:70ch">Chạy ngày 05/12/2026 ở chế độ Mock (không gọi API, giống GitHub Actions chạy mỗi lần push). Chế độ này kiểm tra logic của agent: ý định, công cụ, phân quyền, guardrail, tài liệu RAG.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Bộ kiểm thử</th><th>Kết quả</th><th>Nội dung</th></tr></thead>
     <tbody>
-      <tr><td>Unit test</td><td class="new">85/85</td><td>19 test mới: phòng thử đồ (đo dáng, chọn size, phối đồ, thử đồ ảo chạy nền, giới hạn lượt), chia model Claude/GPT và chuyển model khi lỗi, vòng gọi công cụ của Claude</td></tr>
+      <tr><td>Unit test</td><td class="new">87/87</td><td>21 test mới: phòng thử đồ (đo dáng, chọn size, phối đồ, thử đồ ảo chạy nền, giới hạn lượt), chia model Claude/GPT và chuyển model khi lỗi, vòng gọi công cụ của Claude</td></tr>
       <tr><td>Evals: hỏi khả năng AI</td><td class="new">3/3</td><td>"Bạn có thể làm gì", "Bạn là ai" được trả lời đúng; "làm gì khi áo bị phai màu" vẫn tra chính sách bảo hành</td></tr>
       <tr><td>Evals: phối với đồ của tôi</td><td class="new">1/1</td><td>Gợi ý ít nhất 2 món có trong danh mục</td></tr>
       <tr><td>Evals: size theo ảnh</td><td class="new">2/2</td><td>Có số đo thì gợi ý size XL kèm thẻ sản phẩm, ảnh không gửi lên máy chủ; thiếu chiều cao, cân nặng thì hỏi lại</td></tr>
@@ -159,7 +159,7 @@ td:first-child{font-weight:600;width:22%}
       <tr><td>Mở lại trang bán hàng</td><td>Giữ đăng nhập, giỏ và chat cũ</td><td class="new">Phiên mới, đăng xuất, giỏ khách trống</td></tr>
       <tr><td>Mở lại trang quản trị</td><td>Giữ đăng nhập 12 giờ, hiện mọi hội thoại thành viên</td><td class="new">Đăng nhập lại, chỉ hiện khách nhắn sau lúc đăng nhập</td></tr>
       <tr><td>Đóng hội thoại</td><td>Không có hoàn tác</td><td class="new">1 lần bấm, Hoàn tác 5 giây</td></tr>
-      <tr><td>Unit test</td><td>66/66 đạt</td><td class="new">85/85 đạt</td></tr>
+      <tr><td>Unit test</td><td>66/66 đạt</td><td class="new">87/87 đạt</td></tr>
       <tr><td>Tình huống evals</td><td>62/62 đạt</td><td class="new">68/68 đạt</td></tr>
     </tbody>
   </table></div>

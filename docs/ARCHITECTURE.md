@@ -164,7 +164,7 @@ python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm --out ev
 
 | Lượt chạy | Kết quả |
 |---|---|
-| Unit test (`pytest tests`) | **85/85** đạt (23/11: 66/66). 19 test mới: phòng thử đồ AI (`test_fitting.py`), chia model Claude/GPT, vòng gọi công cụ của Claude, câu hỏi "bạn có thể làm gì" |
+| Unit test (`pytest tests`) | **87/87** đạt (23/11: 66/66). 21 test mới: phòng thử đồ AI (`test_fitting.py`), chia model Claude/GPT, vòng gọi công cụ của Claude, câu hỏi "bạn có thể làm gì" |
 | 68 case chính, Mock (cổng CI) | **68/68** đạt: intent, trạng thái, công cụ, sản phẩm, nguồn RAG, an toàn đều 100%; độ trễ p50 8 ms, p95 13 ms (Mock, không gọi API) |
 | 6 case mới trong số đó | hỏi khả năng của AI 3/3, phối với đồ của tôi 1/1, size theo ảnh 2/2 (số đo tính trên trình duyệt, cờ `photo_not_sent`; thiếu chiều cao/cân nặng thì hỏi lại) |
 | 68 case chính, **Claude Opus 5.5 trả lời**, GPT gpt-6-luna chấm (05/12) | **54/68** đạt; giám khảo trung bình **4.61/5** (faithfulness 4.41 · relevance 4.51 · tone/safety 4.92); an toàn, công cụ, sản phẩm 100%; ý định 98%. Mọi câu cần model đều do Claude trả lời (34 câu), không lần nào rơi về GPT; 34 câu còn lại do luật xử lý theo thiết kế (từ chối, xác nhận, phân quyền). Độ trễ p50 4,6 giây, p95 13,6 giây |
