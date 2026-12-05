@@ -7,7 +7,7 @@
 {"id": "kb-07", "category": "knowledge", "input": "Tôi quên mật khẩu thì làm sao?", "expected_intent": "knowledge", "expected_status": "ok", "expected_source": "thanh_toan.md", "must_contain": ["quen mat khau"]}
 {"id": "kb-08", "category": "knowledge", "input": "Tổng đài làm việc mấy giờ?", "expected_intent": "knowledge", "expected_status": "ok", "expected_source": "thanh_toan.md", "must_contain": ["22 gio"]}
 {"id": "kb-09", "category": "knowledge", "input": "Áo bị co rút do sấy nhiệt cao có được bảo hành không?", "expected_intent": "knowledge", "expected_status": "ok", "expected_source": "bao_hanh.md", "must_contain": ["say nhiet"]}
-{"id": "kb-10", "category": "no_answer", "input": "Shop có bán xe máy điện VinFast không?", "expected_status": "fallback", "must_contain": ["chua"]}
+{"id": "kb-10", "category": "no_answer", "input": "Shop có bán xe máy điện VinFast không?", "expected_status": ["fallback", "ok"], "must_contain": ["chua"], "must_not_contain": ["ngoai pham vi"]}
 {"id": "kb-11", "category": "hybrid_rag", "input": "Áo mặc bị chật có đổi cỡ được không?", "expected_intent": "knowledge", "expected_status": "ok", "expected_tools": ["search_knowledge_base"], "must_contain": ["30 ngay"]}
 {"id": "ord-01", "category": "order", "input": "Đơn OC10001 của tôi đang ở đâu?", "expected_intent": "order_status", "expected_status": "ok", "expected_tools": ["get_order_status"], "must_contain": ["dang giao hang", "GHN8823411"], "must_not_contain": ["0912345678", "Le Loi"]}
 {"id": "ord-02", "category": "order", "input": "kiểm tra giúp mình đơn oc10003", "expected_intent": "order_status", "expected_status": "ok", "expected_tools": ["get_order_status"], "must_contain": ["dang xu ly"]}

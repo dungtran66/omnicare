@@ -172,9 +172,11 @@ python -m evals.run_evals --dataset evals/dataset_gpt.jsonl --judge llm --out ev
 | 12 case tính năng (05/12) | **8/12** đạt; 4.25/5. Agent tự gọi công cụ 4/4 (Claude Opus), an toàn 2/2, tìm theo ảnh 2/3, đọc ảnh lỗi 0/2 (Claude Sonnet đọc đúng ảnh trơn/không có lỗi nhưng giám khảo chấm dưới 3,5). p50 8,6 giây |
 | 62 case, GPT chấm (23/11, bản cũ) | 4.36/5, nhưng lượt đó proxy quá tải nên chỉ 21% câu do model trả lời |
 
-Các case trượt với model thật phần lớn do model diễn đạt khác cụm từ mà bộ chấm tìm (vd "3–5 ngày làm việc"). Lỗi thật còn lại:
-"Bao lâu thì nhận được tiền hoàn?" bị luật hiểu thành yêu cầu hoàn tiền cho đơn (kb-02), và câu không có tài liệu bị trả lời
-"ngoài phạm vi" thay vì "chưa có thông tin" (kb-10).
+Các case trượt với model thật phần lớn do model diễn đạt khác cụm từ mà bộ chấm tìm (vd "3–5 ngày làm việc"). Hai lỗi thật
+evals bắt được đã sửa (05/12): model phân loại "Bao lâu thì nhận được tiền hoàn?" thành yêu cầu hoàn tiền (kb-02) và "Shop có
+bán xe máy điện không?" thành ngoài lề (kb-10). Nay `OmniCareAgent._keep_rule_intent` không cho model ghi đè câu hỏi chính sách
+chung thành thao tác trên đơn (`POLICY_Q_RE`, trừ khi có mã đơn hoặc lời yêu cầu `ACTION_ASK_RE`), và không cho gắn "ngoài lề"
+với câu hỏi shop có bán gì không (`SHOP_ASK_RE`).
 
 **Evals đã bắt được lỗi thật** và các lỗi này đã được sửa:
 1. Tổng tiền bộ phối đồ do code tính bị guardrail coi là "số không căn cứ" → đưa số liệu do code tính vào ngữ cảnh đối chiếu.

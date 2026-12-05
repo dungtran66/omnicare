@@ -243,3 +243,14 @@ def test_capability_question_is_answered_not_off_topic(store):
         assert "camera" in r.answer and "đăng nhập" in r.answer
     from app.agent import rule_intent
     assert rule_intent("làm gì khi áo bị phai màu") != "greeting"
+
+
+def test_model_cannot_turn_policy_question_into_action_or_off_topic():
+    """Evals với model thật: model từng phân loại "bao lâu nhận tiền hoàn" thành hoàn tiền, "shop có bán xe máy" thành ngoài lề."""
+    keep = OmniCareAgent._keep_rule_intent
+    assert keep("Bao lâu thì tôi nhận được tiền hoàn?", "request_refund")
+    assert keep("Shop có bán xe máy điện VinFast không?", "off_topic")
+    assert not keep("Tôi muốn hoàn tiền đơn này", "request_refund")          # yêu cầu thật vẫn theo model
+    assert not keep("Bao lâu thì đơn OC10005 được hoàn tiền?", "request_refund")  # có mã đơn: đi nhánh đơn hàng
+    assert not keep("Kể chuyện cười đi", "off_topic")
+    assert not keep("Bao lâu thì nhận hàng?", "order_status")

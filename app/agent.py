@@ -222,6 +222,11 @@ _SHOP_TOPIC_RE = (r"\b(shop|cua hang|don|hang|san pham|mua|gia|size|mau|ship|gia
                   r"bao hanh|thanh toan|voucher|ma giam|khuyen mai|sale|tai khoan|thanh vien|diem|ao|quan|vay|giay|"
                   r"dep|tui|mu|kinh|vai|chat lieu|nhan vien|ho tro)\b")
 
+# Câu hỏi chính sách chung (không phải yêu cầu thao tác trên đơn) và câu hỏi shop có bán gì không.
+POLICY_Q_RE = re.compile(r"\b(bao lau|chinh sach|quy dinh|nhu the nao|the nao|may ngay|bao nhieu ngay|thoi gian|duoc khong)\b")
+ACTION_ASK_RE = re.compile(r"\b(muon|can|yeu cau|giup (toi|minh|em)|lam on|ho (toi|minh|em))\b")
+SHOP_ASK_RE = re.compile(r"\b(shop|cua hang|ben (ban|minh|em|shop))\b.{0,40}\b(co ban|ban|co nhan|co)\b")
+
 SAFE_FALLBACK = ("Xin lỗi, mình chưa thể trả lời câu này một cách chính xác. "
                  "Bạn có muốn mình chuyển tới nhân viên chăm sóc khách hàng không?")
 
@@ -662,12 +667,25 @@ class OmniCareAgent:
                     trace.add_usage(res.prompt_tokens, res.completion_tokens)
                     note_llm(trace, res.model or self.llm.name, "phân loại")
                     llm_intent = json.loads(res.text).get("intent")
-                    if llm_intent in INTENTS and (llm_intent != "size_advice" or active_shop().size_advice):
+                    s.attributes["llm_intent"] = llm_intent
+                    if llm_intent in INTENTS and (llm_intent != "size_advice" or active_shop().size_advice)                             and not self._keep_rule_intent(text, llm_intent):
                         intent = llm_intent
                 except (LLMError, ValueError, AttributeError) as exc:
                     s.attributes["llm_error"] = repr(exc)
             s.attributes["intent"] = intent
         return intent
+
+    @staticmethod
+    def _keep_rule_intent(text: str, llm_intent: str) -> bool:
+        """Giữ "knowledge" của luật khi model phân loại quá tay (evals với model thật bắt được):
+        - câu hỏi chính sách chung ("bao lâu thì nhận được tiền hoàn?") không phải yêu cầu hủy/đổi/hoàn/khiếu nại;
+        - hỏi shop có bán thứ gì không ("shop có bán xe máy điện không?") không phải ngoài lề: trả lời là chưa bán."""
+        t = normalize(text)
+        if llm_intent in ("cancel_order", "update_address", "request_refund", "complaint"):
+            return bool(POLICY_Q_RE.search(t)) and not ORDER_RE.search(text) and not ACTION_ASK_RE.search(t)
+        if llm_intent == "off_topic":
+            return bool(SHOP_ASK_RE.search(t))
+        return False
 
     def _pre_route(self, trace: Trace, text: str, sess: dict[str, Any]) -> tuple[str, str] | None:
         """Nhận diện ý định mới (tư vấn size, báo có hàng) và giải quyết tham chiếu nhiều lượt ("hủy nó đi", "cái áo đó")."""

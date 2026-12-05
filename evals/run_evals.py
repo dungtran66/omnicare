@@ -168,7 +168,8 @@ def evaluate_case(agent: OmniCareAgent, case: dict) -> dict:
     if "expected_intent" in case:
         checks["intent"] = res.intent == case["expected_intent"]
     if "expected_status" in case:
-        checks["status"] = res.status == case["expected_status"]
+        want = case["expected_status"]  # một trạng thái, hoặc danh sách trạng thái chấp nhận được
+        checks["status"] = res.status in want if isinstance(want, list) else res.status == want
     if "expected_tools" in case:
         called = [c["tool"] for c in res.tool_calls]
         checks["tools"] = all(t in called for t in case["expected_tools"])
