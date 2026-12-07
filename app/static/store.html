@@ -2991,9 +2991,19 @@ async function useShot() {
     <div class="st-actions">
       <button class="st-btn ghost" onclick="openStudio('tryon','${p.id}')">Thử món khác</button>
       <button class="st-btn ghost" onclick="openStudio('body','${p.id}')">📏 Chọn size</button>
+      <button class="st-btn ghost" onclick="askAdviceAfterTryon()">💬 Nhờ AI tư vấn</button>
       <button class="st-btn" onclick="closeStudio();openProductAdd('${p.id}')">🛒 Thêm vào giỏ</button>
     </div>`);
+  TRYON_LAST = { pid: p.id, name: p.name, image: j.mode === 'ai' ? j.image : img };
   ST.shot = null;
+}
+// Sau khi thử đồ: gửi ảnh thử cho agent (nhánh phối đồ theo ảnh) để tư vấn có hợp không + món phối thêm. Ảnh không lưu.
+let TRYON_LAST = null;
+function askAdviceAfterTryon() {
+  const t = TRYON_LAST; if (!t) return;
+  closeStudio(); toggleWidget(true);
+  return sendStoreChat(`Mình vừa thử ${t.name}. Tư vấn giúp mình mặc vậy có hợp không và nên phối thêm món gì?`,
+    { name: 'Ảnh thử đồ (không lưu)', image_url: t.image, mode: 'wardrobe', product_id: t.pid, private: true });
 }
 // Thêm vào giỏ theo size đang chọn trên thẻ sản phẩm (mặc định M)
 function openProductAdd(pid) { addToCart(pid); }
