@@ -32,14 +32,18 @@ class Span:
     end: float | None = None
     attributes: dict[str, Any] = field(default_factory=dict)
     status: str = "ok"
+    t0: float | None = None  # lúc trace bắt đầu, để biết span bắt đầu ở mili giây thứ mấy (vẽ thác nước)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d = {
             "name": self.name,
             "duration_ms": round(((self.end or time.perf_counter()) - self.start) * 1000, 2),
             "status": self.status,
             "attributes": self.attributes,
         }
+        if self.t0 is not None:
+            d["start_ms"] = round((self.start - self.t0) * 1000, 2)
+        return d
 
 
 class Trace:
@@ -58,7 +62,7 @@ class Trace:
 
     @contextmanager
     def span(self, name: str, **attributes: Any):
-        s = Span(name=name, start=time.perf_counter(), attributes=dict(attributes))
+        s = Span(name=name, start=time.perf_counter(), attributes=dict(attributes), t0=self.started)
         self.spans.append(s)
         cb = getattr(self, "on_span", None)  # báo tiến trình cho SSE (/api/chat/stream)
         if cb:

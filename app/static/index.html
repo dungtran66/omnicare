@@ -446,6 +446,27 @@
     border-radius: 12px; padding: 18px; display: flex; flex-direction: column;
     justify-content: space-between; position: relative; transition: border-color .2s, transform .2s;
   }
+  .trace-sel td { background: var(--accent-soft) !important; }
+  .trace-wf { cursor: default; } .trace-wf:hover { transform: none; }
+  .wf-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:10px; }
+  .wf-head h3 { margin:0 0 4px; font-size:16px; } .wf-meta { font-size:12.5px; color:var(--text-secondary); }
+  .wf-io { font-size:13px; color:var(--text-secondary); display:grid; gap:4px; margin-bottom:12px; }
+  .wf-legend { font-size:12px; color:var(--text-secondary); display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .wf-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:-8px; }
+  .wf-axis, .wf-row { display:grid; grid-template-columns: 210px 1fr 90px; gap:10px; align-items:center; }
+  .wf-ticks { position:relative; height:16px; border-bottom:1px solid var(--border); }
+  .wf-ticks span { position:absolute; transform:translateX(-50%); font-size:10.5px; color:var(--text-muted); white-space:nowrap; }
+  .wf-ticks span:first-child { transform:none; } .wf-ticks span:last-child { transform:translateX(-100%); }
+  .wf-row { padding:5px 0; border-bottom:1px dashed var(--border); cursor:pointer; }
+  .wf-row:hover { background: var(--accent-soft); }
+  .wf-name { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wf-name small { display:block; font-weight:400; font-size:11px; color:var(--text-muted); font-family:ui-monospace,Consolas,monospace; }
+  .wf-track { position:relative; height:16px; background:rgba(127,127,127,.08); border-radius:4px; }
+  .wf-bar { position:absolute; top:2px; bottom:2px; border-radius:3px; min-width:3px; }
+  .wf-bar.err { outline:2px solid #ef4444; }
+  .wf-dur { font-size:12.5px; text-align:right; font-variant-numeric: tabular-nums; }
+  .wf-attr { margin:4px 0 8px 220px; font-size:11.5px; background:rgba(127,127,127,.08); padding:8px 10px; border-radius:6px; white-space:pre-wrap; word-break:break-word; max-height:260px; overflow:auto; }
+  .wf-hint { font-size:12px; color:var(--text-muted); margin-top:8px; }
   .tgo-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .card-status-dot {
     position: absolute; top: 16px; right: 16px; width: 9px; height: 9px;
@@ -1432,13 +1453,13 @@
           <button class="btn-primary" onclick="loadTracesTable()">↻ Refresh Traces</button>
         </div>
       </div>
+      <div id="traceDetailBox" style="scroll-margin-top:12px"></div>
       <div class="tgo-table-wrap" style="margin-bottom:18px">
         <table class="tgo-table">
           <thead><tr><th>TIME</th><th>TRACE ID</th><th>INPUT (PII REDACTED)</th><th>INTENT</th><th>STATUS</th><th>LATENCY</th><th>MODEL AI</th><th>GUARDRAIL FLAGS</th><th>FB</th></tr></thead>
           <tbody id="tracesTableBody"></tbody>
         </table>
       </div>
-      <div id="traceDetailBox"></div>
     </div>
 
     <!-- Subview 5B: Metrics -->
@@ -3139,7 +3160,7 @@ async function loadTracesTable() {
   const r = await fetch('/api/traces?limit=100');
   const list = await r.json();
   document.getElementById('tracesTableBody').innerHTML = list.map(x => `
-    <tr style="cursor:pointer" onclick="inspectTrace('${x.trace_id}')">
+    <tr style="cursor:pointer" data-tid="${x.trace_id}" onclick="inspectTrace('${x.trace_id}')">
       <td>${new Date(x.created_at * 1000).toLocaleTimeString()}</td>
       <td><code>${x.trace_id}</code></td>
       <td>${esc(String(x.user_input ?? '').slice(0, 65))}</td>
@@ -3155,26 +3176,64 @@ async function loadTracesTable() {
   `).join('');
 }
 
+// Tên dễ hiểu cho từng bước (span) trong biểu đồ thác nước
+const SPAN_VI = {
+  'guardrail:input': 'Kiểm tra đầu vào', 'context:resolve': 'Hiểu ngữ cảnh', 'classify_intent': 'Phân loại ý định',
+  'access:check': 'Kiểm tra quyền', 'extract_order_id': 'Tìm mã đơn', 'agent:tool_loop': 'Model tự gọi công cụ',
+  'llm:generate': 'Model viết câu trả lời', 'guardrail:output': 'Kiểm tra đầu ra', 'cart:summarize': 'Tính tiền giỏ',
+  'vision:analyze_image': 'Đọc ảnh', 'vision:wardrobe': 'Đọc ảnh phối đồ', 'vision:body_shape': 'Xem vóc người',
+  'pose:body_metrics': 'Số đo từ camera', 'stylist:pick_outfit': 'Chọn bộ phối'
+};
+function spanLabel(n) { return SPAN_VI[n] || (n.startsWith('tool:') ? 'Công cụ ' + n.slice(5) : n); }
+function spanColor(n) {
+  if (n.startsWith('guardrail') || n === 'access:check') return '#8b7cf6';
+  if (n.startsWith('llm') || n.startsWith('agent') || n.startsWith('vision') || n.startsWith('stylist')) return '#f59e0b';
+  if (n.startsWith('tool:')) return '#14b8a6';
+  return '#64748b';
+}
+function fmtMs(v) { v = Number(v) || 0; return v >= 1000 ? (v / 1000).toFixed(2).replace('.', ',') + ' giây' : v.toFixed(v < 10 ? 2 : 0) + ' ms'; }
+
 async function inspectTrace(traceId) {
-  const r = await fetch('/api/traces/' + traceId);
-  const d = await r.json();
-  document.getElementById('traceDetailBox').innerHTML = `
-    <div class="tgo-card">
-      <h3 style="margin:0 0 10px">Trace Waterfall: <code>${d.trace_id}</code> (Session: <code>${esc(d.session_id)}</code>)</h3>
-      <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px"><b>Input (sanitized):</b> ${esc(d.user_input)}<br><b>Output:</b> ${esc(d.output)}</p>
-      <table class="tgo-table">
-        <thead><tr><th>SPAN NODE</th><th>DURATION</th><th>STATUS</th><th>ATTRIBUTES</th></tr></thead>
-        <tbody>
-          ${(d.spans || []).map(s => `<tr>
-            <td><b>${esc(s.name)}</b></td>
-            <td>${s.duration_ms} ms</td>
-            <td><span class="pill tool">${esc(s.status)}</span></td>
-            <td><code style="font-size:11.5px">${esc(JSON.stringify(s.attributes))}</code></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  document.querySelectorAll('#tracesTableBody tr').forEach(tr => tr.classList.toggle('trace-sel', tr.dataset.tid === traceId));
+  const box = document.getElementById('traceDetailBox');
+  box.innerHTML = '<div class="tgo-card trace-wf" style="margin-bottom:18px">Đang tải trace…</div>';
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let d;
+  try { const r = await fetch('/api/traces/' + traceId); if (!r.ok) throw 0; d = await r.json(); }
+  catch (e) { box.innerHTML = '<div class="tgo-card trace-wf">Không tải được trace này.</div>'; return; }
+  const spans = d.spans || [];
+  // Trace cũ chưa có start_ms: coi các bước nối tiếp nhau
+  let cursor = 0;
+  const rows = spans.map(sp => {
+    const start = sp.start_ms != null ? Number(sp.start_ms) : cursor;
+    const dur = Number(sp.duration_ms) || 0;
+    if (sp.start_ms == null) cursor += dur;
+    return { ...sp, start, dur };
+  });
+  const total = Math.max(Number(d.latency_ms) || 0, ...rows.map(x => x.start + x.dur), 1);
+  const used = ((d.attributes || {}).llm_used || []).map(u => u.model);
+  const ticks = [0, .25, .5, .75, 1].map(f => `<span style="left:${f * 100}%">${fmtMs(total * f)}</span>`).join('');
+  box.innerHTML = `
+    <div class="tgo-card trace-wf" style="margin-bottom:18px">
+      <div class="wf-head">
+        <div>
+          <h3>Biểu đồ thác nước <code>${esc(d.trace_id)}</code></h3>
+          <div class="wf-meta">Tổng ${fmtMs(total)} · ${rows.length} bước · ý định <b>${esc(d.intent || '')}</b> · trạng thái <b>${esc(d.status || '')}</b>${used.length ? ' · model <b>' + esc([...new Set(used)].join(', ')) + '</b>' : ' · không gọi model (luật)'}</div>
+        </div>
+        <button class="btn-ghost" onclick="document.getElementById('traceDetailBox').innerHTML='';document.querySelectorAll('#tracesTableBody tr.trace-sel').forEach(t=>t.classList.remove('trace-sel'))">Đóng</button>
+      </div>
+      <div class="wf-io"><div><b>Khách hỏi (đã che dữ liệu cá nhân):</b> ${esc(d.user_input || '')}</div><div><b>AI trả lời:</b> ${esc(d.output || '')}</div></div>
+      <div class="wf-legend"><i style="background:#8b7cf6"></i>Bảo vệ & phân quyền <i style="background:#14b8a6"></i>Công cụ <i style="background:#f59e0b"></i>Model AI <i style="background:#64748b"></i>Xử lý khác</div>
+      <div class="wf-axis"><div></div><div class="wf-ticks">${ticks}</div><div></div></div>
+      ${rows.map((x, i) => `
+        <div class="wf-row" onclick="const a=document.getElementById('wfattr${i}');a.hidden=!a.hidden">
+          <div class="wf-name" title="${esc(x.name)}">${esc(spanLabel(x.name))}<small>${esc(x.name)}</small></div>
+          <div class="wf-track"><div class="wf-bar${x.status === 'error' ? ' err' : ''}" style="left:${(x.start / total * 100).toFixed(2)}%;width:${Math.max(x.dur / total * 100, 0.6).toFixed(2)}%;background:${spanColor(x.name)}"></div></div>
+          <div class="wf-dur">${fmtMs(x.dur)}</div>
+        </div>
+        <pre class="wf-attr" id="wfattr${i}" hidden>${esc(JSON.stringify(x.attributes || {}, null, 2))}</pre>`).join('')}
+      <div class="wf-hint">Bấm vào một bước để xem chi tiết (công cụ đã gọi, tham số, kết quả).</div>
+    </div>`;
 }
 
 async function loadDailyStats() {
